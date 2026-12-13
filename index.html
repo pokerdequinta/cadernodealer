@@ -1,12 +1,557 @@
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js')
-                    .then(r => console.log('✅ SW registrado'))
-                    .catch(e => console.log('❌ SW falhou', e));
-            });
-        }
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Caderno do Dealer - Poker de Quinta · 2027</title>
 
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <meta name="theme-color" content="#1a2e1f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Caderno do Dealer">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #1a2e1f;
+            --surface-1: #223a28;
+            --surface-2: #2a4531;
+            --surface-3: #33503a;
+            --gold: #e0b13a;
+            --gold-light: #f5d472;
+            --text-primary: #f8faf8;
+            --text-secondary: #b8c4b8;
+            --border-soft: rgba(224, 177, 58, 0.18);
+            --border-strong: rgba(224, 177, 58, 0.35);
+            --radius-pill: 999px;
+            --radius-card: 18px;
+            --radius-lg: 28px;
+            --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.35);
+            --shadow-gold: 0 0 22px rgba(224, 177, 58, 0.22);
+            --font: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            font-family: var(--font); color: var(--text-primary);
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(ellipse 90% 60% at 12% 0%, rgba(224, 177, 58, 0.08) 0%, transparent 55%),
+                radial-gradient(ellipse 70% 50% at 88% 100%, rgba(51, 80, 58, 0.55) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 45% at 50% 45%, rgba(42, 69, 49, 0.35) 0%, transparent 70%);
+            background-attachment: fixed; min-height: 100vh; min-height: 100dvh;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+            overscroll-behavior: none;
+        }
+        @supports (padding: max(0px)) {
+            body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+        }
+        .app-container, .mesa-final-app, .tela-selecao, .tela-admin, .tela-verificar-classificacao, .tela-diretoria { overscroll-behavior: contain; }
+        .hidden { display: none !important; }
+
+        button, .btn, .action-btn, .selecao-btn, .voltar-btn, .btn-voltar-mesa, .btn-voltar-mesa-final, .btn-ir-mesa-final, .btn-mesa-final-topo, .btn-admin-translucido {
+            font-family: var(--font); font-weight: 600; border-radius: var(--radius-pill); cursor: pointer; border: none;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+        }
+        button:hover, .btn:hover, .action-btn:hover, .selecao-btn:hover { transform: translateY(-1px) scale(1.01); }
+        button:active, .btn:active, .action-btn:active { transform: scale(0.97); }
+
+        .tela-selecao { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 28px 20px 120px; position: relative; }
+        .selecao-container { text-align: center; max-width: 620px; width: 100%; margin: 0 auto; }
+        .selecao-logo { margin-bottom: 28px; position: relative; display: inline-block; }
+        .selecao-logo img { max-width: 170px; pointer-events: none; filter: drop-shadow(0 0 24px rgba(224, 177, 58, 0.35)); }
+        .logo-click-area { position: absolute; inset: 0; cursor: pointer; z-index: 10; opacity: 0; }
+        .selecao-titulo { font-weight: 700; font-size: clamp(1.6rem, 5vw, 2.4rem); letter-spacing: .04em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; text-shadow: 0 0 26px rgba(224, 177, 58, 0.35); }
+        .selecao-subtitulo { color: var(--text-secondary); font-weight: 400; font-size: .95rem; margin-bottom: 34px; letter-spacing: .08em; text-transform: uppercase; }
+        .selecao-botoes { display: flex; flex-direction: column; gap: 16px; margin-bottom: 26px; }
+        .selecao-btn { padding: 26px 22px; font-size: clamp(1.2rem, 4.5vw, 1.7rem); font-weight: 700; letter-spacing: .05em; border: 1px solid var(--border-strong); background: linear-gradient(145deg, var(--surface-2), var(--surface-1)); color: var(--text-primary); box-shadow: var(--shadow-soft); }
+        .selecao-btn.preta { border-color: rgba(248, 250, 248, 0.35); background: linear-gradient(145deg, #24302a, #192420); }
+        .selecao-btn.amarela { background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border-color: var(--gold-light); box-shadow: 0 10px 32px rgba(224, 177, 58, 0.35); }
+        .selecao-btn:hover { box-shadow: 0 0 34px rgba(224, 177, 58, 0.45); }
+        .btn-mesa-final-topo { margin-top: 14px; padding: 16px; width: 100%; font-weight: 700; font-size: 1rem; letter-spacing: .06em; background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border: 1px solid var(--gold-light); box-shadow: 0 0 26px rgba(224, 177, 58, 0.35); animation: pulse 2s infinite; }
+        .btn-mesa-final-topo.secundario { background: linear-gradient(145deg, var(--surface-3), var(--surface-2)); color: var(--text-primary); border-color: var(--border-strong); animation: none; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        .btn-admin-translucido { position: fixed; bottom: 22px; right: 20px; display: flex; align-items: center; gap: 8px; padding: 12px 22px; font-size: .82rem; letter-spacing: .08em; color: var(--text-primary); background: rgba(34, 58, 40, 0.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border-soft); box-shadow: var(--shadow-soft); z-index: 100; }
+        .btn-admin-translucido:hover { border-color: var(--border-strong); background: rgba(42, 69, 49, 0.8); box-shadow: var(--shadow-gold); }
+
+        .app-container, .mesa-final-app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+        .app-header { flex-shrink: 0; padding: 16px; background: rgba(34, 58, 40, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-soft); }
+        .logo-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 4px 14px; flex-wrap: wrap; }
+        .logo-top img { max-width: 64px; filter: drop-shadow(0 0 12px rgba(224, 177, 58, 0.35)); }
+        .logo-top h2 { font-weight: 600; font-size: 1rem; letter-spacing: .04em; color: var(--gold); flex: 1; text-align: center; text-transform: uppercase; }
+        .btn-voltar-mesa, .btn-voltar-mesa-final { padding: 9px 16px; font-size: .78rem; background: var(--surface-3); color: var(--text-primary); border: 1px solid var(--border-soft); }
+        .btn-voltar-mesa:hover, .btn-voltar-mesa-final:hover { border-color: var(--border-strong); box-shadow: var(--shadow-gold); }
+        .btn-ir-mesa-final { padding: 9px 16px; font-size: .78rem; background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border: 1px solid var(--gold-light); animation: pulse 2s infinite; }
+
+        .stats-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+        .stat-card { flex: 1; min-width: 140px; padding: 14px 12px; text-align: center; background: rgba(34, 58, 40, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+        .stat-card.preta { border-color: rgba(248, 250, 248, 0.3); }
+        .stat-card.amarela { border-color: var(--border-strong); }
+        .stat-card.total { border-color: var(--border-strong); background: linear-gradient(145deg, rgba(224, 177, 58, 0.14), rgba(34, 58, 40, 0.72)); }
+        .stat-card-titulo { font-weight: 600; font-size: .85rem; letter-spacing: .1em; color: var(--gold); margin-bottom: 6px; text-transform: uppercase; }
+        .stat-card-numeros { display: flex; justify-content: center; gap: 12px; font-weight: 600; font-size: 1.25rem; color: var(--text-secondary); }
+        .vivos { color: #7dd87d; } .eliminados { color: #f08a9a; } .total-num { color: var(--gold); }
+
+        .mesa-indicator { margin-top: 12px; padding: 10px 16px; text-align: center; background: rgba(34, 58, 40, 0.72); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); overflow: hidden; }
+        .mesa-indicator-text { font-weight: 600; font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; display: inline-block; color: var(--gold); animation: scrollText 14s linear infinite; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        .jogadores-lados { flex: 1; overflow: hidden; padding: 16px; display: flex; }
+        .lado-esquerdo { flex: 1; overflow-y: auto; padding: 6px; }
+        .jogadores-grid { display: flex; flex-direction: column; gap: 12px; }
+        .jogador-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(42, 69, 49, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); transition: border-color .2s, box-shadow .2s, transform .2s; }
+        .jogador-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-gold); }
+        .jogador-card.melhor-mao { border: 1px solid var(--gold); background: linear-gradient(145deg, rgba(224, 177, 58, 0.16), rgba(42, 69, 49, 0.65)); box-shadow: var(--shadow-gold); animation: glow 2s infinite; }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 12px rgba(224, 177, 58, 0.25); } 50% { box-shadow: 0 0 28px rgba(224, 177, 58, 0.5); } }
+        .jogador-card.eliminado { opacity: .45; order: 999; border-color: rgba(199, 44, 72, 0.4); background: rgba(42, 69, 49, 0.35); }
+        .jogador-posicao-numero { min-width: 34px; text-align: center; font-weight: 700; font-size: 1rem; color: var(--gold); }
+        .jogador-foto { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: var(--surface-3); }
+        .jogador-info { flex: 1; min-width: 100px; }
+        .jogador-nome { font-weight: 600; font-size: .95rem; letter-spacing: .02em; }
+        .jogador-valores { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .badge { padding: 4px 11px; border-radius: var(--radius-pill); font-size: .72rem; font-weight: 600; letter-spacing: .04em; border: 1px solid transparent; }
+        .badge-rebuy { background: rgba(255, 122, 48, 0.2); color: #ffb07c; border-color: rgba(255, 122, 48, 0.35); }
+        .badge-addon { background: rgba(125, 216, 125, 0.16); color: #a7e5a7; border-color: rgba(125, 216, 125, 0.35); }
+        .badge-addon-gratis, .badge-addon-melhor-mao { background: rgba(224, 177, 58, 0.2); color: var(--gold-light); border-color: var(--border-strong); }
+        .badge-eliminado { background: rgba(199, 44, 72, 0.22); color: #f08a9a; border-color: rgba(199, 44, 72, 0.4); }
+        .badge-premio { background: rgba(224, 177, 58, 0.22); color: var(--gold-light); border-color: var(--border-strong); }
+        .badge-transferido { background: rgba(156, 39, 176, 0.2); color: #d9a3ea; border-color: rgba(156, 39, 176, 0.4); }
+        .jogador-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+        .action-btn { padding: 8px 14px; font-size: .72rem; letter-spacing: .03em; min-width: 60px; border: 1px solid var(--border-soft); background: var(--surface-2); color: var(--text-primary); }
+        .action-btn:hover { border-color: var(--border-strong); box-shadow: var(--shadow-gold); }
+        .btn-rebuy { background: rgba(255, 122, 48, 0.22); color: #ffb07c; border-color: rgba(255, 122, 48, 0.4); }
+        .btn-rebuy-duplo { background: rgba(255, 69, 0, 0.22); color: #ff9a70; border-color: rgba(255, 69, 0, 0.45); }
+        .btn-addon { background: rgba(125, 216, 125, 0.16); color: #a7e5a7; border-color: rgba(125, 216, 125, 0.35); }
+        .btn-corrigir { background: rgba(224, 177, 58, 0.16); color: var(--gold-light); border-color: var(--border-strong); }
+        .btn-eliminar { background: rgba(199, 44, 72, 0.2); color: #f08a9a; border-color: rgba(199, 44, 72, 0.4); }
+        .btn-transferir-mesa { background: rgba(156, 39, 176, 0.18); color: #d9a3ea; border-color: rgba(156, 39, 176, 0.4); }
+
+        .tela-admin, .tela-verificar-classificacao, .tela-diretoria { min-height: 100vh; min-height: 100dvh; padding: 24px 18px 48px; }
+        .admin-container, .verificar-container, .diretoria-container { max-width: 1200px; margin: 0 auto; }
+        .admin-header, .verificar-header, .diretoria-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid var(--border-soft); }
+        .admin-header h1, .verificar-header h1, .diretoria-header h1 { font-weight: 700; font-size: 1.25rem; letter-spacing: .05em; text-transform: uppercase; color: var(--gold); }
+        .voltar-btn, .voltar-inicio-btn { padding: 10px 20px; font-size: .82rem; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border-soft); }
+        .btn { padding: 10px 18px; font-size: .8rem; font-weight: 600; letter-spacing: .03em; border: 1px solid var(--border-soft); background: var(--surface-2); color: var(--text-primary); }
+        .btn-primary { background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border-color: var(--gold-light); }
+        .btn-secondary { background: var(--surface-3); color: var(--text-primary); }
+        .btn-danger { background: rgba(199, 44, 72, 0.24); color: #f08a9a; border-color: rgba(199, 44, 72, 0.45); }
+        .btn-success { background: rgba(125, 216, 125, 0.18); color: #a7e5a7; border-color: rgba(125, 216, 125, 0.4); }
+        .btn-warning { background: rgba(255, 122, 48, 0.2); color: #ffb07c; border-color: rgba(255, 122, 48, 0.4); }
+        .btn-info { background: rgba(33, 150, 243, 0.18); color: #8fc8ff; border-color: rgba(33, 150, 243, 0.4); }
+
+        .melhor-mao-section, .reverter-section, .import-section, .admin-etapa-select, .diretoria-rake-section { background: rgba(42, 69, 49, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 20px; margin-bottom: 22px; }
+        .melhor-mao-section h3, .reverter-section h3, .import-section h3, .diretoria-rake-section h4 { font-weight: 600; font-size: 1rem; letter-spacing: .05em; color: var(--gold); margin-bottom: 12px; text-transform: uppercase; }
+        .admin-etapa-select { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .admin-etapa-select label { font-weight: 600; font-size: .85rem; letter-spacing: .04em; color: var(--gold); text-transform: uppercase; }
+        select, .melhor-mao-select, .reverter-select, .admin-etapa-select select, .form-group input, .popup-input-group input, .popup-senha-input input, .diretoria-rake-section .rake-row input { font-family: var(--font); width: 100%; padding: 12px 14px; color: var(--text-primary); background: rgba(26, 46, 31, 0.85); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); font-size: .9rem; outline: none; transition: border-color .2s, box-shadow .2s; }
+        select:focus, input:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(224, 177, 58, 0.12); }
+        .melhor-mao-info, .proxima-etapa-info { padding: 12px; text-align: center; border-radius: var(--radius-pill); background: rgba(224, 177, 58, 0.1); border: 1px solid var(--border-soft); color: var(--gold-light); font-size: .85rem; font-weight: 500; }
+        .proxima-etapa-info { display: none; margin-bottom: 18px; }
+
+        .resumo-table, .classificacao-table, .etapa-table, .ranking-geral-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        .resumo-table th, .classificacao-table th, .etapa-table th, .ranking-geral-table th { padding: 10px 8px; text-align: left; font-weight: 600; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--border-soft); }
+        .resumo-table td, .classificacao-table td, .etapa-table td, .ranking-geral-table td { padding: 10px 8px; border-bottom: 1px solid rgba(224, 177, 58, 0.08); color: var(--text-primary); }
+        .classificacao-table th { text-align: center; } .classificacao-table td { text-align: center; } .classificacao-table td:nth-child(2) { text-align: left; }
+        .top-1 { background: rgba(224, 177, 58, 0.12); } .top-2 { background: rgba(184, 196, 184, 0.08); } .top-3 { background: rgba(205, 127, 50, 0.1); }
+        .classificacao-foto { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); vertical-align: middle; margin-right: 8px; }
+        .classificacao-nome { display: flex; align-items: center; gap: 8px; }
+        .btn-copiar-pix-classif { padding: 5px 10px; font-size: .65rem; font-weight: 600; background: rgba(224, 177, 58, 0.18); color: var(--gold-light); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); }
+
+        .ranking-geral-table { font-size: .78rem; }
+        .ranking-geral-table th { text-align: center; padding: 8px 6px; }
+        .ranking-geral-table td { text-align: center; padding: 8px 6px; }
+        .ranking-geral-table td:nth-child(2) { text-align: left; }
+        .ranking-geral-table .pos-1 { background: rgba(255, 215, 0, 0.1); }
+        .ranking-geral-table .pos-2 { background: rgba(192, 192, 192, 0.08); }
+        .ranking-geral-table .pos-3 { background: rgba(205, 127, 50, 0.08); }
+        .btn-editar-pontos { padding: 4px 8px; font-size: .65rem; font-weight: 600; background: rgba(224, 177, 58, 0.2); color: var(--gold-light); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); cursor: pointer; }
+
+        .stats-mesas, .diretoria-mesas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+        .stats-mesa-card, .diretoria-mesa-card, .diretoria-card { background: rgba(42, 69, 49, 0.65); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 18px; text-align: center; }
+        .stats-mesa-card h4, .diretoria-mesa-card h4 { font-weight: 600; font-size: .9rem; letter-spacing: .06em; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; }
+        .stats-value { font-weight: 700; font-size: 1.7rem; color: var(--gold); }
+        .diretoria-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 26px; }
+        .diretoria-card .valor { font-weight: 700; font-size: 2rem; color: var(--gold); }
+        .diretoria-card .label { font-weight: 500; font-size: .78rem; letter-spacing: .06em; color: var(--text-secondary); margin-top: 4px; text-transform: uppercase; }
+        .diretoria-mesa-card .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(224, 177, 58, 0.1); font-size: .85rem; }
+        .diretoria-mesa-card .stat-row:last-child { border-bottom: none; }
+        .diretoria-mesa-card.preta { border-color: rgba(248, 250, 248, 0.3); }
+        .diretoria-mesa-card.amarela { border-color: var(--border-strong); }
+        .diretoria-rake-info { margin-top: 12px; font-size: .8rem; color: var(--text-secondary); }
+        .diretoria-rake-info .destaque { color: var(--gold); font-weight: 600; }
+
+        .nav-tab-admin { padding: 10px 20px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; background: transparent; color: var(--text-secondary); border: 1px solid transparent; border-radius: var(--radius-pill); text-transform: uppercase; }
+        .nav-tab-admin.active { background: rgba(224, 177, 58, 0.16); border-color: var(--border-strong); color: var(--gold); }
+        .admin-tab-content { display: block; } .admin-tab-content.hidden { display: none; }
+        .total-geral { margin-top: 14px; padding: 14px; text-align: right; font-weight: 700; font-size: 1rem; color: var(--gold); background: rgba(224, 177, 58, 0.1); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); }
+        .etapas-list { max-height: 420px; overflow-y: auto; }
+        .etapa-card { background: rgba(42, 69, 49, 0.6); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 16px; margin-bottom: 14px; }
+        .etapa-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(224, 177, 58, 0.12); cursor: pointer; font-weight: 600; }
+        .etapa-data { font-size: .78rem; color: var(--text-secondary); }
+        .etapa-classificacao { display: none; margin-top: 10px; } .etapa-classificacao.show { display: block; }
+
+        .modal { display: none; position: fixed; inset: 0; z-index: 1000; justify-content: center; align-items: center; background: rgba(10, 18, 12, 0.85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 18px; }
+        .modal.active { display: flex; }
+        .modal-content { width: 100%; max-width: 420px; padding: 24px; background: linear-gradient(150deg, var(--surface-2), var(--surface-1)); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--shadow-gold); }
+        .modal-content h3 { font-weight: 600; font-size: 1.05rem; letter-spacing: .05em; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; }
+        .modal-content p { color: var(--text-secondary); font-size: .9rem; margin-bottom: 14px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: .82rem; letter-spacing: .03em; color: var(--gold-light); margin-bottom: 6px; text-transform: uppercase; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 18px; } .modal-buttons .btn { flex: 1; }
+
+        .popup-confirmacao { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: center; align-items: center; padding: 18px; background: rgba(10, 18, 12, 0.85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .18s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .popup-card { width: 100%; max-width: 400px; overflow: hidden; background: linear-gradient(150deg, var(--surface-2), var(--surface-1)); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--shadow-gold); animation: slideUp .28s cubic-bezier(.2,.9,.4,1.1); }
+        @keyframes slideUp { from { transform: translateY(26px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .popup-header { padding: 18px; text-align: center; background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; }
+        .popup-header h3 { font-weight: 700; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; }
+        .popup-body { padding: 22px 20px; text-align: center; }
+        .popup-body p { color: var(--text-secondary); font-size: .85rem; margin-bottom: 10px; }
+        .jogador-info-popup { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0; padding: 14px; background: rgba(26, 46, 31, 0.6); border: 1px solid var(--border-soft); border-radius: var(--radius-card); }
+        .jogador-foto-popup { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); }
+        .jogador-destaque { font-weight: 700; font-size: 1.3rem; letter-spacing: .03em; color: var(--gold); word-break: break-word; text-shadow: 0 0 14px rgba(224, 177, 58, 0.3); }
+        .popup-buttons { display: flex; gap: 12px; padding: 0 20px 22px; }
+        .popup-buttons button { flex: 1; padding: 12px 0; font-size: .82rem; letter-spacing: .04em; }
+        .btn-popup-cancelar { background: var(--surface-3); color: var(--text-secondary); border: 1px solid var(--border-soft); }
+        .btn-popup-confirmar { background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border: 1px solid var(--gold-light); box-shadow: 0 6px 18px rgba(224, 177, 58, 0.3); }
+        .btn-popup-confirmar.transferir { background: linear-gradient(145deg, #9C27B0, #7B1FA2); color: #fff; border-color: rgba(156, 39, 176, 0.5); box-shadow: 0 6px 18px rgba(156, 39, 176, 0.35); }
+        .popup-input-group, .popup-senha-input { margin: 14px 0; text-align: left; }
+        .popup-input-group label, .popup-senha-input label { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 500; letter-spacing: .03em; color: var(--gold-light); margin-bottom: 6px; text-transform: uppercase; }
+        .popup-input-group input, .popup-senha-input input { text-align: center; font-size: 1rem; }
+
+        .toast-notification { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 10000; padding: 12px 24px; font-size: .85rem; font-weight: 600; text-align: center; color: #1a2e1f; background: linear-gradient(145deg, var(--gold-light), var(--gold)); border-radius: var(--radius-pill); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), var(--shadow-gold); white-space: nowrap; animation: toastOut 3s forwards; }
+        @keyframes toastOut { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 70% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(18px); visibility: hidden; } }
+
+        .status-indicator { position: fixed; left: 12px; bottom: 12px; z-index: 999; padding: 6px 14px; font-size: .7rem; font-weight: 500; color: var(--text-secondary); background: rgba(34, 58, 40, 0.7); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); backdrop-filter: blur(10px); }
+
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(224, 177, 58, 0.35); border-radius: 3px; }
+        .empty-state { margin: 20px; padding: 40px 20px; text-align: center; background: rgba(42, 69, 49, 0.5); border: 1px solid var(--border-soft); border-radius: var(--radius-card); }
+        .empty-state h3 { color: var(--gold); margin-bottom: 12px; } .empty-state p { color: var(--text-secondary); margin-bottom: 18px; }
+
+        #previewEtapaHeader { grid-column: 1 / -1; text-align: center; padding: 12px; background: rgba(224,177,58,0.12); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--gold); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .9rem; }
+
+        @media (max-width: 640px) {
+            .stats-cards { gap: 8px; }
+            .stat-card { min-width: 0; padding: 10px 8px; }
+            .stat-card-numeros { font-size: 1rem; gap: 8px; }
+            .action-btn { padding: 7px 10px; font-size: .65rem; min-width: 50px; }
+            .jogador-foto { width: 38px; height: 38px; }
+            .jogador-nome { font-size: .85rem; }
+            .diretoria-mesas, .stats-mesas { grid-template-columns: 1fr; }
+            .logo-top h2 { font-size: .85rem; }
+        }
+        @media (min-width: 600px) and (max-width: 1024px) {
+            .selecao-logo img { max-width: 120px; }
+            .selecao-btn { padding: 20px; font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="status-indicator" id="statusIndicator">⏳ Carregando…</div>
+
+    <!-- TELA DE SELEÇÃO -->
+    <div class="tela-selecao" id="telaSelecao">
+        <div class="selecao-container">
+            <div class="selecao-logo" id="logoAdmin">
+                <img src="logo pdq.png" alt="Poker de Quinta" onerror="this.style.display='none'">
+                <div class="logo-click-area" id="logoClickArea" title="Clique duas vezes para acessar a diretoria"></div>
+            </div>
+            <h1 class="selecao-titulo">🃏 Selecione a Mesa 🃏</h1>
+            <p class="selecao-subtitulo">Temporada 2027 · Poker de Quinta</p>
+            <div class="selecao-botoes">
+                <button class="selecao-btn preta" id="btnSelecionarPreta">♠️ PRETA</button>
+                <button class="selecao-btn amarela" id="btnSelecionarAmarela">♦️ AMARELA</button>
+            </div>
+            <button class="btn-mesa-final-topo" id="btnMesaFinalTopo" style="display: none;">🃏 IR PARA MESA FINAL 🃏</button>
+            <button class="btn-mesa-final-topo secundario" id="btnVerificarClassificacao" style="margin-top: 10px;">📊 VERIFICAR CLASSIFICAÇÃO</button>
+        </div>
+        <button class="btn-admin-translucido" id="btnAdminTranslucido"><span class="icone">🔐</span> ADMIN</button>
+    </div>
+
+    <!-- TELA DIRETORIA -->
+    <div class="tela-diretoria hidden" id="telaDiretoria">
+        <div class="diretoria-container">
+            <div class="diretoria-header">
+                <h1>📊 Painel da Diretoria</h1>
+                <button class="voltar-btn" id="btnVoltarDiretoria">← Voltar</button>
+            </div>
+            <div class="diretoria-rake-section">
+                <h4>💰 Configuração do Rake</h4>
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                    <input type="number" id="rakeValorInput" min="0" step="0.01" value="0" style="max-width:160px;">
+                    <button class="btn btn-primary" id="btnSalvarRake">💾 Salvar</button>
+                </div>
+                <div class="diretoria-rake-info" id="rakeInfo">
+                    Rake atual: <span class="destaque" id="rakeAtualDisplay">R$ 0,00</span> ·
+                    Arrecadado: <span class="destaque" id="rakeBrutoDisplay">R$ 0,00</span> ·
+                    <strong style="color:var(--gold);">Líquido: <span id="rakeLiquidoDisplay">R$ 0,00</span></strong>
+                </div>
+            </div>
+            <div class="diretoria-stats">
+                <div class="diretoria-card"><div class="valor" id="diretoriaTotalJogadores">0</div><div class="label">Total de Jogadores</div></div>
+                <div class="diretoria-card"><div class="valor" id="diretoriaTotalRebuys">0</div><div class="label">Total de Rebuys</div></div>
+                <div class="diretoria-card"><div class="valor" id="diretoriaTotalAddons">0</div><div class="label">Total de Addons</div></div>
+                <div class="diretoria-card" style="border-color: var(--border-strong);"><div class="valor" id="diretoriaTotalLiquido">R$ 0</div><div class="label">💰 Líquido (após rake)</div></div>
+            </div>
+            <div class="diretoria-mesas">
+                <div class="diretoria-mesa-card preta">
+                    <h4>♠️ Preta</h4>
+                    <div class="stat-row"><span>Jogadores</span><span id="diretoriaPretaJogadores">0</span></div>
+                    <div class="stat-row"><span>Rebuys</span><span id="diretoriaPretaRebuys">0</span></div>
+                    <div class="stat-row"><span>Addons</span><span id="diretoriaPretaAddons">0</span></div>
+                    <div class="stat-row"><span>Bruto</span><span id="diretoriaPretaFinanceiro">R$ 0</span></div>
+                    <div class="stat-row" style="color:var(--gold);"><span>Líquido</span><span id="diretoriaPretaLiquido">R$ 0</span></div>
+                </div>
+                <div class="diretoria-mesa-card amarela">
+                    <h4>♦️ Amarela</h4>
+                    <div class="stat-row"><span>Jogadores</span><span id="diretoriaAmarelaJogadores">0</span></div>
+                    <div class="stat-row"><span>Rebuys</span><span id="diretoriaAmarelaRebuys">0</span></div>
+                    <div class="stat-row"><span>Addons</span><span id="diretoriaAmarelaAddons">0</span></div>
+                    <div class="stat-row"><span>Bruto</span><span id="diretoriaAmarelaFinanceiro">R$ 0</span></div>
+                    <div class="stat-row" style="color:var(--gold);"><span>Líquido</span><span id="diretoriaAmarelaLiquido">R$ 0</span></div>
+                </div>
+            </div>
+            <div style="margin-top: 20px;">
+                <h4 style="font-weight:600;font-size:1rem;letter-spacing:.05em;color:var(--gold);margin-bottom:14px;text-transform:uppercase;">🏆 Ranking de Rebuys</h4>
+                <table class="resumo-table">
+                    <thead><tr><th>#</th><th>Jogador</th><th>Mesa</th><th>Rebuys</th></tr></thead>
+                    <tbody id="diretoriaRankingBody"></tbody>
+                </table>
+            </div>
+            <div style="margin-top: 30px;">
+                <h4 style="font-weight:600;font-size:1rem;letter-spacing:.05em;color:var(--gold);margin-bottom:14px;text-transform:uppercase;">📦 Temporadas Arquivadas</h4>
+                <div id="arquivoTemporadasList" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SENHA ADMIN -->
+    <div class="modal" id="modalSenhaAdmin">
+        <div class="modal-content">
+            <h3>🔐 Acesso Administrativo</h3>
+            <p>Digite a senha para acessar a área administrativa:</p>
+            <div class="form-group"><label>Senha</label><input type="password" id="senhaAdminInput" placeholder="Digite a senha"></div>
+            <div class="modal-buttons"><button class="btn btn-danger" id="btnCancelarSenhaAdmin">Cancelar</button><button class="btn btn-success" id="btnConfirmarSenhaAdmin">Confirmar</button></div>
+        </div>
+    </div>
+
+    <!-- TELA ADMIN -->
+    <div class="tela-admin hidden" id="telaAdmin">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>🔐 Administração</h1>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-danger" id="btnApagarDados">🗑️ Apagar Dados</button>
+                    <button class="voltar-btn" id="btnVoltarAdmin">← Voltar</button>
+                </div>
+            </div>
+            <div class="melhor-mao-section">
+                <h3>🃏 Melhor Mão da Etapa Anterior</h3>
+                <p style="margin-bottom:10px;font-size:.85rem;color:var(--text-secondary);">Selecione o jogador que fez a melhor mão — ele ganhará ADDON GRÁTIS.</p>
+                <select id="selectMelhorMao" class="melhor-mao-select"><option value="">-- Selecione um jogador --</option></select>
+                <button class="btn btn-primary" id="btnAplicarMelhorMao" style="width:100%;margin-top:12px;">🎯 Aplicar Melhor Mão</button>
+                <div id="melhorMaoInfo" class="melhor-mao-info" style="margin-top:14px;display:none;"></div>
+            </div>
+            <div class="admin-etapa-select">
+                <label>📅 Etapa para iniciar:</label>
+                <select id="adminSelectEtapa" style="flex:1;min-width:220px;"></select>
+                <button class="btn btn-success" id="btnIniciarEtapaAdmin">🚀 Iniciar Etapa</button>
+            </div>
+            <div id="proximaEtapaInfo" class="proxima-etapa-info">⏭️ Próxima etapa disponível: <strong id="proximaEtapaNumero"></strong></div>
+            <div class="import-section">
+                <h3>📂 Importar Layout das Mesas</h3>
+                <p style="margin-bottom:14px;font-size:.85rem;color:var(--text-secondary);">Selecione o arquivo HTML exportado do Tournament Director.</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="btnEscolherArquivo">📁 Escolher Arquivo HTML</button>
+                    <input type="file" id="fileInput" accept=".html,.htm" style="display:none;" />
+                    <button class="btn btn-success" id="btnProcessarLayout" style="display:none;">✅ Processar</button>
+                </div>
+                <div id="importResult" style="display:none;margin-top:14px;"></div>
+                <div class="preview-mesas" id="previewMesas" style="display:none;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;">
+                    <div id="previewEtapaHeader"></div>
+                    <div class="mesa-preview">
+                        <h4 style="color:var(--gold);margin-bottom:10px;">♠️ Preta (<span id="previewCountPreta">0</span>)</h4>
+                        <div id="previewPreta"></div>
+                    </div>
+                    <div class="mesa-preview">
+                        <h4 style="color:var(--gold);margin-bottom:10px;">♦️ Amarela (<span id="previewCountAmarela">0</span>)</h4>
+                        <div id="previewAmarela"></div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top:26px;">
+                <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+                    <button class="nav-tab-admin active" data-admin-tab="resumo">📋 Resumo Financeiro</button>
+                    <button class="nav-tab-admin" data-admin-tab="estatisticas">📈 Estatísticas</button>
+                </div>
+                <div id="admin-resumo" class="admin-tab-content">
+                    <div style="max-height:400px;overflow-y:auto;">
+                        <table class="resumo-table" id="adminResumoFinanceiro">
+                            <thead><tr><th>Jogador</th><th>Mesa</th><th>Pos.</th><th>Buy-in</th><th>Rebuys</th><th>Addon</th><th>Total</th></tr></thead>
+                            <tbody id="adminResumoBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="total-geral" id="adminTotalGeral">TOTAL GERAL: R$ 0,00</div>
+                    <button class="btn btn-secondary" id="btnCopiarCSV" style="margin-top:14px;width:100%;">📋 Copiar (Nome, Rebuys, Addon)</button>
+                </div>
+                <div id="admin-estatisticas" class="admin-tab-content hidden">
+                    <div class="stats-mesas">
+                        <div class="stats-mesa-card preta"><h4>♠️ Preta</h4><div>Jogadores: <span id="adminStatPretaJogadores">0</span></div><div>Rebuys: <span class="stats-value" id="adminStatPretaRebuys">0</span></div><div>Addons: <span class="stats-value" id="adminStatPretaAddons">0</span></div></div>
+                        <div class="stats-mesa-card amarela"><h4>♦️ Amarela</h4><div>Jogadores: <span id="adminStatAmarelaJogadores">0</span></div><div>Rebuys: <span class="stats-value" id="adminStatAmarelaRebuys">0</span></div><div>Addons: <span class="stats-value" id="adminStatAmarelaAddons">0</span></div></div>
+                    </div>
+                    <div class="stats-mesas">
+                        <div class="stats-mesa-card"><h4>🔄 Total Rebuys</h4><div class="stats-value" id="adminStatTotalRebuys">0</div></div>
+                        <div class="stats-mesa-card"><h4>💎 Total Addons</h4><div class="stats-value" id="adminStatTotalAddons">0</div></div>
+                    </div>
+                    <h4 style="color:var(--gold);margin:14px 0 8px;font-size:.9rem;letter-spacing:.05em;">🃏 Ranking de Rebuys</h4>
+                    <table class="resumo-table"><thead><tr><th>#</th><th>Jogador</th><th>Mesa</th><th>Rebuys</th></tr></thead><tbody id="adminRankingBody"></tbody></table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA CLASSIFICAÇÃO / RANKING -->
+    <div class="tela-verificar-classificacao hidden" id="telaVerificarClassificacao">
+        <div class="verificar-container">
+            <div class="verificar-header">
+                <h1 id="classificacaoTituloEtapa">📊 Classificação Geral</h1>
+                <button class="voltar-inicio-btn" id="btnVoltarVerificarInicio">← Voltar</button>
+            </div>
+            <div style="margin-bottom:36px;">
+                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">🏆 Ranking Geral Acumulado — Temporada 2027</h3>
+                <div style="overflow-x:auto;">
+                    <table class="ranking-geral-table" id="rankingGeralTable">
+                        <thead id="rankingGeralHead"></thead>
+                        <tbody id="rankingGeralBody"></tbody>
+                    </table>
+                </div>
+                <p style="margin-top:10px;font-size:.78rem;color:var(--text-secondary);">Clique no ícone ✏️ para editar pontos. O ranking é recalculado automaticamente.</p>
+            </div>
+            <div style="margin-bottom:36px;">
+                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">📋 Classificação da Etapa Atual</h3>
+                <div style="overflow-x:auto;">
+                    <table class="classificacao-table" id="classificacaoTableAtual">
+                        <thead><tr><th>Posição</th><th>Jogador</th><th>Pontos Posição</th><th>KO's</th><th>Pontos Totais</th><th>Prêmio (R$)</th><th>PIX</th></tr></thead>
+                        <tbody id="classificacaoBodyAtual"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="reverter-section">
+                <h3>🔄 Reverter Eliminação Incorreta</h3>
+                <p style="margin-bottom:10px;font-size:.85rem;color:var(--text-secondary);">Se um jogador foi eliminado por engano, selecione-o abaixo para restaurá-lo.</p>
+                <select id="selectReverterEliminado" class="reverter-select"><option value="">-- Selecione um jogador eliminado --</option></select>
+                <button class="btn btn-info" id="btnReverterEliminacao" style="width:100%;margin-top:12px;">↩️ Reverter Eliminação</button>
+                <div id="reverterInfo" class="melhor-mao-info" style="margin-top:14px;display:none;"></div>
+            </div>
+            <div style="margin-bottom:20px;">
+                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">📜 Histórico de Etapas — Temporada Atual</h3>
+                <div id="etapasListVerificar" class="etapas-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR PONTOS -->
+    <div class="modal" id="modalEditarPontos">
+        <div class="modal-content" style="max-width:500px;">
+            <h3>✏️ Editar Pontos</h3>
+            <p id="editarPontosJogador" style="font-weight:600;color:var(--gold);margin-bottom:16px;"></p>
+            <div id="editarPontosEtapas" style="max-height:300px;overflow-y:auto;margin-bottom:16px;"></div>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" id="btnCancelarEditarPontos">Cancelar</button>
+                <button class="btn btn-success" id="btnSalvarEditarPontos">Salvar e Recalcular</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA PRINCIPAL -->
+    <div class="app-container hidden" id="appContainer">
+        <div class="app-header">
+            <div class="logo-top">
+                <img src="logo pdq.png" alt="Poker de Quinta" onerror="this.style.display='none'">
+                <h2>Controle de Rebuy e Addon</h2>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn-voltar-mesa" id="btnVoltarParaSelecao">↩️ Voltar</button>
+                    <button class="btn-ir-mesa-final" id="btnIrMesaFinal" style="display:none;">🃏 Final</button>
+                </div>
+            </div>
+            <div class="stats-cards">
+                <div class="stat-card preta"><div class="stat-card-titulo">♠️ Preta</div><div class="stat-card-numeros"><span class="vivos" id="pretaVivos">0</span><span>·</span><span class="eliminados" id="pretaEliminados">0</span><span>·</span><span class="total-num" id="pretaTotal">0</span></div></div>
+                <div class="stat-card amarela"><div class="stat-card-titulo">♦️ Amarela</div><div class="stat-card-numeros"><span class="vivos" id="amarelaVivos">0</span><span>·</span><span class="eliminados" id="amarelaEliminados">0</span><span>·</span><span class="total-num" id="amarelaTotal">0</span></div></div>
+                <div class="stat-card total"><div class="stat-card-titulo">🃏 Total</div><div class="stat-card-numeros"><span class="vivos" id="totalVivos">0</span><span>·</span><span class="eliminados" id="totalEliminados">0</span><span>·</span><span class="total-num" id="totalGeralJogadores">0</span></div></div>
+            </div>
+            <div class="mesa-indicator" id="mesaIndicator"><div class="mesa-indicator-text" id="mesaIndicatorText">♠️ Preta ♠️</div></div>
+        </div>
+        <div class="jogadores-lados"><div class="lado-esquerdo"><div class="jogadores-grid" id="jogadoresGridEsquerda"></div></div></div>
+    </div>
+
+    <!-- TELA MESA FINAL -->
+    <div class="mesa-final-app hidden" id="mesaFinalApp">
+        <div class="app-header">
+            <div class="logo-top">
+                <img src="logo pdq.png" alt="Poker de Quinta" onerror="this.style.display='none'">
+                <h2>🃏 Mesa Final 🃏</h2>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn-voltar-mesa-final" id="btnVoltarMesaFinalSelecao">↩️ Voltar</button>
+                    <button class="btn btn-info" id="btnVerificarClassificacaoMF" style="padding:9px 14px;font-size:.78rem;">📊 Classificação</button>
+                </div>
+            </div>
+            <div class="mesa-indicator" style="border-color:var(--border-strong);background:linear-gradient(145deg,rgba(224,177,58,0.14),rgba(34,58,40,0.72));">
+                <div class="mesa-indicator-text" id="mesaFinalIndicatorText">🃏 Mesa Final</div>
+            </div>
+        </div>
+        <div class="jogadores-lados"><div class="lado-esquerdo"><div class="jogadores-grid" id="jogadoresMesaFinalGrid"></div></div></div>
+    </div>
+
+    <!-- MODAIS SECUNDÁRIOS -->
+    <div class="modal" id="modalCorrigir">
+        <div class="modal-content">
+            <h3>🔧 Corrigir Valores</h3>
+            <p id="corrigirJogadorNome"></p>
+            <div class="form-group"><label>Rebuys</label><input type="number" id="corrigirRebuys" min="0" value="0"></div>
+            <div class="form-group"><label><input type="checkbox" id="corrigirAddon" style="width:auto;"> Addon</label></div>
+            <div class="modal-buttons"><button class="btn btn-danger" id="btnCancelarCorrigir">Cancelar</button><button class="btn btn-success" id="btnSalvarCorrigir">Salvar</button></div>
+        </div>
+    </div>
+    <div class="modal" id="modalSenhaApagar">
+        <div class="modal-content">
+            <h3>🔐 Senha Necessária</h3>
+            <p>Digite a senha para apagar todos os dados:</p>
+            <div class="form-group"><label>Senha</label><input type="password" id="senhaApagarInput" placeholder="Digite a senha"></div>
+            <div class="modal-buttons"><button class="btn btn-danger" id="btnCancelarSenhaApagar">Cancelar</button><button class="btn btn-success" id="btnConfirmarSenhaApagar">Confirmar</button></div>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================================
+           LIMPEZA DE SERVICE WORKER ANTIGO (evita tela branca)
+           O service-worker.js original pode estar servindo uma
+           versão vazia do HTML em cache. Aqui desregistramos e
+           limpamos todos os caches. NÃO registramos SW novo.
+           ======================================================== */
+        (async () => {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (const r of regs) await r.unregister();
+                }
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    for (const k of keys) await caches.delete(k);
+                }
+                console.log('🧹 SW e caches limpos');
+            } catch (e) { console.warn('Falha ao limpar SW/cache:', e); }
+        })();
+
+        /* ===== FIREBASE ===== */
         const firebaseConfig = {
             apiKey: "AIzaSyD_XXjcjJYM73wLTTzpDgzKCOZnztcJhjE",
             authDomain: "poker-de-quinta.firebaseapp.com",
@@ -17,9 +562,16 @@
             appId: "1:776724152456:web:fbffde9a1c1a7628c61f3d"
         };
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+        let db = null;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+            console.log('✅ Firebase inicializado');
+        } catch (e) {
+            console.error('❌ Firebase falhou:', e);
+        }
 
+        /* ===== CONSTANTES ===== */
         const VALOR_BUYIN = 120;
         const VALOR_REBUY = 30;
         const VALOR_ADDON = 50;
@@ -35,6 +587,7 @@
         const PONTOS_POSICAO = { 1: 27, 2: 25, 3: 23, 4: 21, 5: 19, 6: 17, 7: 15, 8: 13, 9: 11, 10: 9, 11: 7, 12: 6, 13: 5, 14: 5, 15: 5, 16: 5, 17: 5, 18: 5, 19: 5, 20: 5 };
         const getPontosPosicao = p => PONTOS_POSICAO[p] || 5;
 
+        /* ===== ESTADO ===== */
         let mesaAtual = 'preta';
         let config = { etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 };
         let mesasData = { preta: [], amarela: [] };
@@ -55,8 +608,6 @@
         let vozMasculinaPadrao = null;
         let jogadorEditandoPontos = null;
 
-        const posicoesRef = db.ref('controlePosicoes');
-
         const chavesPix = {
             'Amarildo': { chave: '41987779470' }, 'Boy': { chave: '41998294734' }, 'Buiu': { chave: '41996284926' },
             'Cleversson': { chave: '05470771903' }, 'Denir': { chave: '41999656538' }, 'Diego': { chave: '05274037925' },
@@ -72,7 +623,7 @@
             'Tigre': null, 'Van Van': { chave: '41999677977' }
         };
 
-        /* ===== UTILITÁRIOS ===== */
+        /* ===== HELPERS ===== */
         function mostrarToast(msg) {
             document.querySelectorAll('.toast-notification').forEach(t => t.remove());
             const el = document.createElement('div');
@@ -102,76 +653,91 @@
             return '1';
         }
 
+        function fecharPopups() { document.querySelectorAll('.popup-confirmacao').forEach(p => p.remove()); }
+
         /* ===== ÁUDIO ===== */
         async function initAudio() {
             if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
             if (audioContext.state === 'suspended') await audioContext.resume();
         }
         async function tocarSomCaixaRegistradora() {
-            await initAudio();
-            const now = audioContext.currentTime;
-            const master = audioContext.createGain(); master.gain.value = 0.5; master.connect(audioContext.destination);
-            [880, 1046.5].forEach((f, i) => {
-                const o = audioContext.createOscillator(), g = audioContext.createGain();
-                o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35;
-                o.start(now + i * 0.1); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.3); o.stop(now + i * 0.1 + 0.3);
-            });
-            setTimeout(() => master.disconnect(), 800);
+            try {
+                await initAudio();
+                const now = audioContext.currentTime;
+                const master = audioContext.createGain(); master.gain.value = 0.5; master.connect(audioContext.destination);
+                [880, 1046.5].forEach((f, i) => {
+                    const o = audioContext.createOscillator(), g = audioContext.createGain();
+                    o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35;
+                    o.start(now + i * 0.1); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.3); o.stop(now + i * 0.1 + 0.3);
+                });
+                setTimeout(() => master.disconnect(), 800);
+            } catch (e) { console.warn(e); }
         }
         async function tocarSomCaixaRegistradoraDupla() {
-            await initAudio();
-            const now = audioContext.currentTime;
-            const master = audioContext.createGain(); master.gain.value = 0.55; master.connect(audioContext.destination);
-            [660, 880, 1046.5, 1318.51].forEach((f, i) => {
-                const o = audioContext.createOscillator(), g = audioContext.createGain();
-                o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.4;
-                o.start(now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.25); o.stop(now + i * 0.12 + 0.25);
-            });
-            setTimeout(() => master.disconnect(), 1000);
+            try {
+                await initAudio();
+                const now = audioContext.currentTime;
+                const master = audioContext.createGain(); master.gain.value = 0.55; master.connect(audioContext.destination);
+                [660, 880, 1046.5, 1318.51].forEach((f, i) => {
+                    const o = audioContext.createOscillator(), g = audioContext.createGain();
+                    o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.4;
+                    o.start(now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.25); o.stop(now + i * 0.12 + 0.25);
+                });
+                setTimeout(() => master.disconnect(), 1000);
+            } catch (e) { console.warn(e); }
         }
         async function tocarSomAddon() {
-            await initAudio();
-            const now = audioContext.currentTime;
-            const master = audioContext.createGain(); master.gain.value = 0.5; master.connect(audioContext.destination);
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-                const o = audioContext.createOscillator(), g = audioContext.createGain();
-                o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35;
-                o.start(now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.3); o.stop(now + i * 0.12 + 0.3);
-            });
-            setTimeout(() => master.disconnect(), 900);
+            try {
+                await initAudio();
+                const now = audioContext.currentTime;
+                const master = audioContext.createGain(); master.gain.value = 0.5; master.connect(audioContext.destination);
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    const o = audioContext.createOscillator(), g = audioContext.createGain();
+                    o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35;
+                    o.start(now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.3); o.stop(now + i * 0.12 + 0.3);
+                });
+                setTimeout(() => master.disconnect(), 900);
+            } catch (e) { console.warn(e); }
         }
         function falar(texto) {
             return new Promise(resolve => {
-                if (!window.speechSynthesis) return resolve();
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance(texto);
-                u.lang = 'pt-BR'; u.rate = 0.92; u.pitch = 0.75; u.volume = 1;
-                if (vozMasculinaPadrao) u.voice = vozMasculinaPadrao;
-                u.onend = resolve; u.onerror = resolve;
-                setTimeout(() => window.speechSynthesis.speak(u), 50);
+                try {
+                    if (!window.speechSynthesis) return resolve();
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(texto);
+                    u.lang = 'pt-BR'; u.rate = 0.92; u.pitch = 0.75; u.volume = 1;
+                    if (vozMasculinaPadrao) u.voice = vozMasculinaPadrao;
+                    u.onend = resolve; u.onerror = resolve;
+                    setTimeout(() => window.speechSynthesis.speak(u), 50);
+                } catch (e) { resolve(); }
             });
         }
-        async function inicializarVozMasculina() {
+        function inicializarVozMasculina() {
             return new Promise(resolve => {
-                if (!window.speechSynthesis) return resolve(null);
-                const load = () => {
-                    const voices = window.speechSynthesis.getVoices();
-                    const fem = ['female','feminina','feminino','mulher','woman','luciana','vitoria','vitória','maria','ana','beatriz'];
-                    const masc = ['male','masculino','daniel','google','brasil','brazil'];
-                    const v = voices.find(v => v.lang.includes('pt') && masc.some(t => v.name.toLowerCase().includes(t)) && !fem.some(t => v.name.toLowerCase().includes(t)))
-                        || voices.find(v => v.lang.includes('pt-BR') && !fem.some(t => v.name.toLowerCase().includes(t)))
-                        || voices.find(v => v.lang.includes('pt-BR')) || voices.find(v => v.lang.includes('pt'));
-                    resolve(v || null);
-                };
-                if (window.speechSynthesis.getVoices().length > 0) load();
-                else window.speechSynthesis.onvoiceschanged = load;
+                try {
+                    if (!window.speechSynthesis) return resolve(null);
+                    const load = () => {
+                        try {
+                            const voices = window.speechSynthesis.getVoices();
+                            const fem = ['female','feminina','feminino','mulher','woman','luciana','vitoria','vitória','maria','ana','beatriz'];
+                            const masc = ['male','masculino','daniel','google','brasil','brazil'];
+                            const v = voices.find(v => v.lang.includes('pt') && masc.some(t => v.name.toLowerCase().includes(t)) && !fem.some(t => v.name.toLowerCase().includes(t)))
+                                || voices.find(v => v.lang.includes('pt-BR') && !fem.some(t => v.name.toLowerCase().includes(t)))
+                                || voices.find(v => v.lang.includes('pt-BR')) || voices.find(v => v.lang.includes('pt'));
+                            resolve(v || null);
+                        } catch (e) { resolve(null); }
+                    };
+                    if (window.speechSynthesis.getVoices().length > 0) load();
+                    else window.speechSynthesis.onvoiceschanged = load;
+                } catch (e) { resolve(null); }
             });
         }
-        async function tocarSomEliminacaoVoz(nome, pos) { setTimeout(() => falar(`${nome} foi eliminado! Posição ${pos}.`), 100); }
+        async function tocarSomEliminacaoVoz(nome, pos) {
+            setTimeout(() => falar(`${nome} foi eliminado! Posição ${pos}.`), 100);
+        }
         function tocarAlertaMesaFinal() {
-            if (!audioContext) return;
-            initAudio();
             try {
+                initAudio();
                 [880, 440, 880, 440, 880].forEach((f, i) => setTimeout(() => {
                     const o = audioContext.createOscillator(), g = audioContext.createGain();
                     o.connect(g); g.connect(audioContext.destination);
@@ -179,347 +745,20 @@
                     g.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.3);
                     setTimeout(() => o.stop(), 300);
                 }, i * 200));
-            } catch (e) { }
+            } catch (e) { console.warn(e); }
             if (navigator.vibrate) navigator.vibrate([300, 200, 300, 200, 500]);
         }
 
-        /* ===== ARQUIVAMENTO ===== */
-        async function arquivarTemporadaAntiga() {
-            try {
-                const cfgSnap = await db.ref('config').get();
-                const cfg = cfgSnap.exists() ? cfgSnap.val() : {};
-                const temporadaAtual = cfg.temporada || TEMPORADA_ANTERIOR;
-                if (temporadaAtual >= TEMPORADA_ATUAL) return;
-                const jaArquivado = await db.ref(`arquivoTemporadas/${TEMPORADA_ANTERIOR}`).get();
-                if (jaArquivado.exists()) return;
-                const [hist, mesas, classif, melhorMao, rake] = await Promise.all([
-                    db.ref('historicoEtapas').get(), db.ref('mesas').get(),
-                    db.ref('classificacao').get(), db.ref('melhorMao').get(), db.ref('rakeValor').get()
-                ]);
-                const arquivo = {
-                    temporada: TEMPORADA_ANTERIOR, encerradaEm: new Date().toISOString(),
-                    etapaInterrompidaEm: cfg.etapa || 1,
-                    historicoEtapas: hist.exists() ? hist.val() : [],
-                    mesasSnapshot: mesas.exists() ? mesas.val() : { preta: [], amarela: [] },
-                    classificacaoSnapshot: classif.exists() ? classif.val() : [],
-                    melhorMao: melhorMao.exists() ? melhorMao.val() : null,
-                    rakeValor: rake.exists() ? Number(rake.val()) || 0 : 0
-                };
-                await db.ref(`arquivoTemporadas/${TEMPORADA_ANTERIOR}`).set(arquivo);
-                await db.ref('historicoEtapas').set([]);
-                await db.ref('mesas').set({ preta: [], amarela: [] });
-                await db.ref('classificacao').set([]);
-                await db.ref('melhorMao').set(null);
-                await db.ref('mesaFinalAtiva').set(false);
-                await db.ref('torneioFinalizado').set(false);
-                await posicoesRef.set({ ultimaPosicao: 0 });
-                await db.ref('rakeValor').set(0);
-                await db.ref('rankingGeral').set({});
-                await db.ref('config').set({ etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 });
-                mostrarToast(`📦 Temporada ${TEMPORADA_ANTERIOR} arquivada. Iniciando ${TEMPORADA_ATUAL}!`);
-            } catch (err) { console.error('Erro ao arquivar:', err); }
-        }
-
-        async function renderizarArquivoTemporadas() {
-            const box = document.getElementById('arquivoTemporadasList');
-            if (!box) return;
-            try {
-                const snap = await db.ref('arquivoTemporadas').get();
-                if (!snap.exists()) {
-                    box.innerHTML = '<p style="color:var(--text-secondary);font-size:.85rem;">Nenhuma temporada arquivada.</p>';
-                    return;
-                }
-                const arquivos = snap.val();
-                const anos = Object.keys(arquivos).sort((a, b) => Number(b) - Number(a));
-                box.innerHTML = anos.map(ano => {
-                    const dados = arquivos[ano];
-                    const etapas = (dados.historicoEtapas || []).length;
-                    const dataEnc = dados.encerradaEm ? new Date(dados.encerradaEm).toLocaleDateString('pt-BR') : '—';
-                    const rows = (dados.historicoEtapas || []).map(e => {
-                        const campeao = (e.classificacao || []).find(c => c.posicao === 1);
-                        return `<tr>
-                            <td>${e.etapaNumero}ª</td>
-                            <td>${e.data ? new Date(e.data).toLocaleDateString('pt-BR') : '—'}</td>
-                            <td>${campeao ? campeao.nome : '—'}</td>
-                            <td>${(e.classificacao || []).length}</td>
-                        </tr>`;
-                    }).join('');
-                    return `<div class="etapa-card">
-                        <div class="etapa-header" onclick="this.nextElementSibling.classList.toggle('show')">
-                            <div>
-                                <strong>🏆 Temporada ${ano}</strong>
-                                <div class="etapa-data">${etapas} etapa(s) · encerrada em ${dataEnc}</div>
-                            </div>
-                            <button class="btn btn-danger"
-                                onclick="event.stopPropagation(); removerTemporada('${ano}')"
-                                title="Remover temporada"
-                                style="padding:6px 12px;font-size:.7rem;">🗑️</button>
-                        </div>
-                        <div class="etapa-classificacao">
-                            <table class="etapa-table">
-                                <thead><tr><th>Etapa</th><th>Data</th><th>Campeão</th><th>Classificados</th></tr></thead>
-                                <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);">Sem etapas</td></tr>'}</tbody>
-                            </table>
-                        </div>
-                    </div>`;
-                }).join('');
-            } catch (err) { console.error('Erro ao carregar arquivo:', err); }
-        }
-
-        async function removerTemporada(ano) {
-            fecharPopups();
-            const popup = document.createElement('div');
-            popup.className = 'popup-confirmacao';
-            popup.innerHTML = `<div class="popup-card">
-                <div class="popup-header" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">
-                    <h3>⚠️ Remover Temporada ⚠️</h3>
-                </div>
-                <div class="popup-body">
-                    <p>Você está prestes a remover permanentemente a</p>
-                    <div class="jogador-destaque" style="font-size:1.6rem;">Temporada ${ano}</div>
-                    <p>do arquivo histórico. <strong>Esta ação não pode ser desfeita!</strong></p>
-                    <div class="popup-senha-input">
-                        <label>🔑 Digite a senha para confirmar:</label>
-                        <input type="password" id="senhaRemoverTemp" placeholder="Senha">
-                    </div>
-                </div>
-                <div class="popup-buttons">
-                    <button class="btn-popup-cancelar" id="pc">Cancelar</button>
-                    <button class="btn-popup-confirmar" id="pk"
-                        style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">🗑️ Remover</button>
-                </div>
-            </div>`;
-            document.body.appendChild(popup);
-            popup.querySelector('#pc').onclick = () => popup.remove();
-            popup.querySelector('#pk').onclick = async () => {
-                if (popup.querySelector('#senhaRemoverTemp').value !== SENHA_ADMIN) {
-                    return alert('Senha incorreta.');
-                }
-                try {
-                    await db.ref(`arquivoTemporadas/${ano}`).remove();
-                    mostrarToast(`🗑️ Temporada ${ano} removida do arquivo.`);
-                    popup.remove();
-                    renderizarArquivoTemporadas();
-                } catch (err) {
-                    console.error('Erro ao remover temporada:', err);
-                    mostrarToast('❌ Erro ao remover. Tente novamente.');
-                }
-            };
-            popup.querySelector('#senhaRemoverTemp').addEventListener('keypress', e => {
-                if (e.key === 'Enter') popup.querySelector('#pk').click();
-            });
-        }
-
-        /* ===== RANKING GERAL ===== */
-        async function adicionarJogadoresAoRanking(nomes) {
-            if (!nomes || nomes.length === 0) return;
-            await db.ref('rankingGeral').transaction(current => {
-                const r = current || {};
-                nomes.forEach(nome => { if (!r[nome]) r[nome] = { total: 0, etapas: {} }; });
-                return r;
-            });
-        }
-
-        async function incorporarEtapaAoRanking(etapa) {
-            if (!etapa || !etapa.classificacao) return;
-            await db.ref('rankingGeral').transaction(current => {
-                const r = current || {};
-                etapa.classificacao.forEach(item => {
-                    if (!r[item.nome]) r[item.nome] = { total: 0, etapas: {} };
-                    r[item.nome].etapas[etapa.etapaNumero] = item.pontosTotal || 0;
-                });
-                Object.keys(r).forEach(nome => {
-                    r[nome].total = Object.values(r[nome].etapas || {}).reduce((s, v) => s + (Number(v) || 0), 0);
-                });
-                return r;
-            });
-        }
-
-        function renderizarRankingGeral() {
-            const thead = document.getElementById('rankingGeralHead');
-            const tbody = document.getElementById('rankingGeralBody');
-            if (!thead || !tbody) return;
-
-            const todosNomes = new Set();
-            (mesasData.preta || []).forEach(j => todosNomes.add(j.nome));
-            (mesasData.amarela || []).forEach(j => todosNomes.add(j.nome));
-            Object.keys(rankingGeral).forEach(n => todosNomes.add(n));
-
-            const jogadores = Array.from(todosNomes);
-            if (jogadores.length === 0) {
-                thead.innerHTML = '<tr><th>POS</th><th>JOGADOR</th><th>PONTOS</th></tr>';
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-secondary);">Nenhum jogador registrado ainda.</td></tr>';
-                return;
-            }
-
-            const etapasComPontos = new Set();
-            Object.values(rankingGeral).forEach(d => Object.keys(d.etapas || {}).forEach(e => etapasComPontos.add(e)));
-            const etapasOrdenadas = Array.from(etapasComPontos).sort((a, b) => Number(a) - Number(b));
-
-            const listaOrdenada = jogadores.map(nome => {
-                const d = rankingGeral[nome];
-                const etapas = d?.etapas || {};
-                const jogos = Object.values(etapas).filter(v => v !== undefined && v !== null).length;
-                return { nome, total: d?.total || 0, etapas, jogos };
-            }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
-
-            let posicaoAtual = 0;
-            let pontosAnterior = null;
-            const comPosicao = listaOrdenada.map((j, idx) => {
-                if (j.total !== pontosAnterior) {
-                    posicaoAtual = idx + 1;
-                    pontosAnterior = j.total;
-                }
-                return { ...j, posicao: posicaoAtual };
-            });
-
-            const lider = comPosicao[0]?.total || 0;
-
-            thead.innerHTML = `<tr>
-                <th>POS</th>
-                <th>JOGADOR</th>
-                <th>JOGOS</th>
-                <th>PONTOS</th>
-                <th>DIF. LÍDER</th>
-                ${etapasOrdenadas.map(e => `<th>${e}ª</th>`).join('')}
-                <th>✏️</th>
-            </tr>`;
-
-            tbody.innerHTML = comPosicao.map(j => {
-                const dif = lider - j.total;
-                const medal = j.posicao === 1 ? '🥇' : j.posicao === 2 ? '🥈' : j.posicao === 3 ? '🥉' : '';
-                const classePos = j.posicao === 1 ? 'pos-1' : j.posicao === 2 ? 'pos-2' : j.posicao === 3 ? 'pos-3' : '';
-                return `<tr class="${classePos}">
-                    <td><strong>${medal} ${j.posicao}º</strong></td>
-                    <td class="classificacao-nome">
-                        <img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">
-                        ${j.nome}
-                    </td>
-                    <td>${j.jogos}</td>
-                    <td><strong style="color:var(--gold);">${j.total}</strong></td>
-                    <td>${dif === 0 ? '—' : '-' + dif}</td>
-                    ${etapasOrdenadas.map(e => `<td>${j.etapas[e] ?? '—'}</td>`).join('')}
-                    <td><button class="btn-editar-pontos" onclick="abrirEditarPontos('${j.nome.replace(/'/g,"\\'")}')">✏️</button></td>
-                </tr>`;
-            }).join('');
-        }
-
-        function abrirEditarPontos(nome) {
-            jogadorEditandoPontos = nome;
-            const dados = rankingGeral[nome] || { etapas: {} };
-            document.getElementById('editarPontosJogador').textContent = nome;
-            const container = document.getElementById('editarPontosEtapas');
-            const etapasComPontos = new Set();
-            Object.keys(dados.etapas || {}).forEach(e => etapasComPontos.add(e));
-            for (let i = 1; i <= (config.etapa || 1); i++) etapasComPontos.add(String(i));
-            const etapasOrdenadas = Array.from(etapasComPontos).sort((a, b) => Number(a) - Number(b));
-            container.innerHTML = etapasOrdenadas.map(e => {
-                const valor = dados.etapas[e] ?? 0;
-                return `<div class="form-group" style="display:flex;align-items:center;gap:10px;">
-                    <label style="min-width:70px;margin:0;">${e}ª Etapa</label>
-                    <input type="number" class="input-pontos-etapa" data-etapa="${e}" value="${valor}" min="0" style="text-align:center;">
-                </div>`;
-            }).join('');
-            document.getElementById('modalEditarPontos').classList.add('active');
-        }
-
-        async function salvarEdicaoPontos() {
-            if (!jogadorEditandoPontos) return;
-            const inputs = document.querySelectorAll('.input-pontos-etapa');
-            const novo = {};
-            inputs.forEach(inp => { novo[inp.dataset.etapa] = parseInt(inp.value) || 0; });
-            const nome = jogadorEditandoPontos;
-            await db.ref('rankingGeral').transaction(current => {
-                const r = current || {};
-                if (!r[nome]) r[nome] = { total: 0, etapas: {} };
-                r[nome].etapas = novo;
-                r[nome].total = Object.values(novo).reduce((s, v) => s + (Number(v) || 0), 0);
-                return r;
-            });
-            document.getElementById('modalEditarPontos').classList.remove('active');
-            mostrarToast(`✅ Pontos de ${nome} atualizados e ranking recalculado.`);
-        }
-
-        /* ===== NOVO: REMOÇÃO DE ETAPA DO HISTÓRICO (COM SENHA) ===== */
-        function solicitarSenhaRemoverEtapa(idx) {
-            fecharPopups();
-            const etapa = historicoEtapas[idx];
-            if (!etapa) return mostrarToast('❌ Etapa não encontrada.');
-
-            const popup = document.createElement('div');
-            popup.className = 'popup-confirmacao';
-            popup.innerHTML = `<div class="popup-card">
-                <div class="popup-header" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">
-                    <h3>⚠️ Remover Etapa ⚠️</h3>
-                </div>
-                <div class="popup-body">
-                    <p>Você está prestes a remover permanentemente a</p>
-                    <div class="jogador-destaque" style="font-size:1.6rem;">${etapa.etapaNumero}ª Etapa</div>
-                    <p>do <strong>histórico</strong> e do <strong>ranking geral</strong>.<br><strong>Esta ação não pode ser desfeita!</strong></p>
-                    <div class="popup-senha-input">
-                        <label>🔑 Digite a senha para confirmar:</label>
-                        <input type="password" id="senhaRemoverEtapa" placeholder="Senha">
-                    </div>
-                </div>
-                <div class="popup-buttons">
-                    <button class="btn-popup-cancelar" id="pc">Cancelar</button>
-                    <button class="btn-popup-confirmar" id="pk"
-                        style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">🗑️ Remover</button>
-                </div>
-            </div>`;
-            document.body.appendChild(popup);
-
-            popup.querySelector('#pc').onclick = () => popup.remove();
-            popup.querySelector('#pk').onclick = async () => {
-                if (popup.querySelector('#senhaRemoverEtapa').value !== SENHA_ADMIN) {
-                    return alert('Senha incorreta.');
-                }
-                popup.remove();
-                await removerEtapaCompleta(idx);
-            };
-            popup.querySelector('#senhaRemoverEtapa').addEventListener('keypress', e => {
-                if (e.key === 'Enter') popup.querySelector('#pk').click();
-            });
-        }
-
-        async function removerEtapaCompleta(idx) {
-            const etapa = historicoEtapas[idx];
-            if (!etapa) return mostrarToast('❌ Etapa não encontrada.');
-
-            try {
-                historicoEtapas.splice(idx, 1);
-                await db.ref('historicoEtapas').set(historicoEtapas);
-
-                await db.ref('rankingGeral').transaction(current => {
-                    const r = current || {};
-                    Object.keys(r).forEach(nome => {
-                        r[nome] = { total: 0, etapas: {} };
-                    });
-                    historicoEtapas.forEach(e => {
-                        (e.classificacao || []).forEach(item => {
-                            if (!r[item.nome]) r[item.nome] = { total: 0, etapas: {} };
-                            r[item.nome].etapas[e.etapaNumero] = item.pontosTotal || 0;
-                        });
-                    });
-                    Object.keys(r).forEach(nome => {
-                        r[nome].total = Object.values(r[nome].etapas || {})
-                            .reduce((s, v) => s + (Number(v) || 0), 0);
-                    });
-                    return r;
-                });
-
-                mostrarToast(`🗑️ ${etapa.etapaNumero}ª Etapa removida do histórico e ranking.`);
-                atualizarHistoricoEtapas();
-                renderizarRankingGeral();
-            } catch (err) {
-                console.error('Erro ao remover etapa:', err);
-                mostrarToast('❌ Erro ao remover etapa. Tente novamente.');
-            }
+        /* ===== PREVIEW ETAPA ===== */
+        function atualizarEtapaPreview() {
+            const el = document.getElementById('previewEtapaHeader');
+            if (!el) return;
+            const num = (config && config.etapa) || 1;
+            const data = DATAS_ETAPAS_2027[num] || 'Data a definir';
+            el.textContent = `📅 ${num}ª Etapa — ${data}`;
         }
 
         /* ===== POPUPS ===== */
-        function fecharPopups() { document.querySelectorAll('.popup-confirmacao').forEach(p => p.remove()); }
-
         function mostrarPopupConfirmacao(titulo, nome, foto, onConfirm) {
             fecharPopups();
             const popup = document.createElement('div');
@@ -609,32 +848,36 @@
                     etapa: config.etapa, premio
                 };
 
-                await db.ref('classificacao').transaction(current => {
-                    const arr = current || [];
-                    if (arr.some(c => c.nome === campeao.nome && c.etapa === config.etapa && c.posicao === 1)) return arr;
-                    arr.push(item);
-                    return arr;
-                });
-
-                await db.ref('mesas').transaction(current => {
-                    if (!current) return current;
-                    ['preta', 'amarela'].forEach(m => {
-                        (current[m] || []).forEach(j => {
-                            if (!j.eliminado) { j.eliminado = true; j.posicaoFinal = j.nome === campeao.nome ? 1 : (j.posicaoFinal || 0); }
-                        });
+                try {
+                    await db.ref('classificacao').transaction(current => {
+                        const arr = current || [];
+                        if (arr.some(c => c.nome === campeao.nome && c.etapa === config.etapa && c.posicao === 1)) return arr;
+                        arr.push(item);
+                        return arr;
                     });
-                    return current;
-                });
 
-                await db.ref('mesaFinalAtiva').set(false);
-                await db.ref('torneioFinalizado').set(true);
-                mesaFinalAtiva = false; torneioFinalizado = true;
+                    await db.ref('mesas').transaction(current => {
+                        if (!current) return current;
+                        ['preta', 'amarela'].forEach(m => {
+                            (current[m] || []).forEach(j => {
+                                if (!j.eliminado) { j.eliminado = true; j.posicaoFinal = j.nome === campeao.nome ? 1 : (j.posicaoFinal || 0); }
+                            });
+                        });
+                        return current;
+                    });
 
-                let msg = `🏆 CAMPEÃO: ${campeao.nome} com ${kos} KO(s)!`;
-                if (premio > 0) msg += ` 💰 R$ ${premio.toFixed(2)}`;
-                mostrarToast(msg);
-                falar(`Temos um campeão! ${campeao.nome} vence a ${config.etapa}ª etapa!`);
-                finalizarETAPARegistrarProxima(false, true);
+                    await db.ref('mesaFinalAtiva').set(false);
+                    await db.ref('torneioFinalizado').set(true);
+                    mesaFinalAtiva = false; torneioFinalizado = true;
+
+                    let msg = `🏆 CAMPEÃO: ${campeao.nome} com ${kos} KO(s)!`;
+                    if (premio > 0) msg += ` 💰 R$ ${premio.toFixed(2)}`;
+                    mostrarToast(msg);
+                    falar(`Temos um campeão! ${campeao.nome} vence a ${config.etapa}ª etapa!`);
+                    finalizarETAPARegistrarProxima(false, true);
+                } catch (e) {
+                    console.error(e); mostrarToast('❌ Erro ao confirmar campeão.');
+                }
             };
         }
 
@@ -649,7 +892,7 @@
                 totalEliminados: [...p, ...a].filter(j => j.eliminado).length,
                 totalGeralJogadores: p.length + a.length
             };
-            Object.entries(stats).forEach(([id, val]) => { if (el(id)) el(id).textContent = val; });
+            Object.entries(stats).forEach(([id, val]) => { const e = el(id); if (e) e.textContent = val; });
         }
 
         function atualizarBotoesMesaFinal() {
@@ -793,56 +1036,62 @@
             }).join('');
         }
 
-        /* ===== TRANSAÇÕES ATÔMICAS ===== */
+        /* ===== AÇÕES ===== */
         async function registrarRebuy(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupConfirmacao('🔄 Registrar Rebuy', nome, getFotoJogador(nome), async () => {
-                await db.ref('mesas').transaction(current => {
-                    if (!current) return current;
-                    for (const m of ['preta', 'amarela']) {
-                        const arr = current[m] || [];
-                        const i = arr.findIndex(j => j.nome === nome);
-                        if (i !== -1) { arr[i].rebuys = (arr[i].rebuys || 0) + 1; return current; }
-                    }
-                    return current;
-                });
-                tocarSomCaixaRegistradora();
-                mostrarToast(`🔄 Rebuy registrado para ${nome}`);
+                try {
+                    await db.ref('mesas').transaction(current => {
+                        if (!current) return current;
+                        for (const m of ['preta', 'amarela']) {
+                            const arr = current[m] || [];
+                            const i = arr.findIndex(j => j.nome === nome);
+                            if (i !== -1) { arr[i].rebuys = (arr[i].rebuys || 0) + 1; return current; }
+                        }
+                        return current;
+                    });
+                    tocarSomCaixaRegistradora();
+                    mostrarToast(`🔄 Rebuy registrado para ${nome}`);
+                } catch (e) { console.error(e); mostrarToast('❌ Erro ao registrar rebuy.'); }
             });
         }
 
         async function registrarRebuyDuplo(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupConfirmacao('🔄🔄 Registrar Rebuy Duplo', nome, getFotoJogador(nome), async () => {
-                await db.ref('mesas').transaction(current => {
-                    if (!current) return current;
-                    for (const m of ['preta', 'amarela']) {
-                        const arr = current[m] || [];
-                        const i = arr.findIndex(j => j.nome === nome);
-                        if (i !== -1) { arr[i].rebuys = (arr[i].rebuys || 0) + 2; return current; }
-                    }
-                    return current;
-                });
-                tocarSomCaixaRegistradoraDupla();
-                mostrarToast(`🔄🔄 Rebuy duplo para ${nome}`);
+                try {
+                    await db.ref('mesas').transaction(current => {
+                        if (!current) return current;
+                        for (const m of ['preta', 'amarela']) {
+                            const arr = current[m] || [];
+                            const i = arr.findIndex(j => j.nome === nome);
+                            if (i !== -1) { arr[i].rebuys = (arr[i].rebuys || 0) + 2; return current; }
+                        }
+                        return current;
+                    });
+                    tocarSomCaixaRegistradoraDupla();
+                    mostrarToast(`🔄🔄 Rebuy duplo para ${nome}`);
+                } catch (e) { console.error(e); mostrarToast('❌ Erro ao registrar rebuy.'); }
             });
         }
 
         async function registrarAddon(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupConfirmacao('💎 Registrar Addon', nome, getFotoJogador(nome), async () => {
-                await db.ref('mesas').transaction(current => {
-                    if (!current) return current;
-                    for (const m of ['preta', 'amarela']) {
-                        const arr = current[m] || [];
-                        const i = arr.findIndex(j => j.nome === nome);
-                        if (i !== -1) { arr[i].addon = true; return current; }
-                    }
-                    return current;
-                });
-                tocarSomAddon();
-                const grat = isAddonGratis(nome) ? ' (GRÁTIS)' : '';
-                mostrarToast(`💎 Addon registrado para ${nome}${grat}`);
+                try {
+                    await db.ref('mesas').transaction(current => {
+                        if (!current) return current;
+                        for (const m of ['preta', 'amarela']) {
+                            const arr = current[m] || [];
+                            const i = arr.findIndex(j => j.nome === nome);
+                            if (i !== -1) { arr[i].addon = true; return current; }
+                        }
+                        return current;
+                    });
+                    tocarSomAddon();
+                    const grat = isAddonGratis(nome) ? ' (GRÁTIS)' : '';
+                    mostrarToast(`💎 Addon registrado para ${nome}${grat}`);
+                } catch (e) { console.error(e); mostrarToast('❌ Erro ao registrar addon.'); }
             });
         }
 
@@ -850,16 +1099,46 @@
             jogadorCorrigindo = nome;
             const j = (mesasData.preta || []).find(x => x.nome === nome) || (mesasData.amarela || []).find(x => x.nome === nome);
             if (!j) return;
-            document.getElementById('corrigirJogadorNome').textContent = nome;
-            document.getElementById('corrigirRebuys').value = j.rebuys || 0;
-            document.getElementById('corrigirAddon').checked = !!j.addon;
-            document.getElementById('modalCorrigir').classList.add('active');
+            const nomeEl = document.getElementById('corrigirJogadorNome');
+            const rebEl = document.getElementById('corrigirRebuys');
+            const addEl = document.getElementById('corrigirAddon');
+            if (nomeEl) nomeEl.textContent = nome;
+            if (rebEl) rebEl.value = j.rebuys || 0;
+            if (addEl) addEl.checked = !!j.addon;
+            const modal = document.getElementById('modalCorrigir');
+            if (modal) modal.classList.add('active');
+        }
+
+        async function salvarCorrecao() {
+            if (!jogadorCorrigindo) return;
+            const rebuys = parseInt(document.getElementById('corrigirRebuys').value) || 0;
+            const addon = document.getElementById('corrigirAddon').checked;
+            try {
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === jogadorCorrigindo);
+                        if (i !== -1) { arr[i].rebuys = rebuys; arr[i].addon = addon; return current; }
+                    }
+                    return current;
+                });
+                const modal = document.getElementById('modalCorrigir');
+                if (modal) modal.classList.remove('active');
+                mostrarToast(`✅ Valores de ${jogadorCorrigindo} corrigidos.`);
+            } catch (e) { console.error(e); mostrarToast('❌ Erro ao salvar correção.'); }
         }
 
         function confirmarEliminacaoPopup(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupEliminacao(nome, getFotoJogador(nome), async (kos) => {
                 await processarEliminacao(nome, kos, 0);
+            });
+        }
+
+        function confirmarEliminacaoMFPopup(nome) {
+            mostrarPopupEliminacaoMF(nome, getFotoJogador(nome), async (kos, premio) => {
+                await processarEliminacao(nome, kos, premio);
             });
         }
 
@@ -885,14 +1164,11 @@
                         const posicao = totalJogadores - countEliminados;
                         posicaoAtribuida = posicao;
                         arr.push({
-                            nome: nome,
-                            mesa: mesaOrigem === 'preta' ? 'Preta' : 'Amarela',
-                            posicao: posicao,
-                            pontosPosicao: getPontosPosicao(posicao),
-                            kos: kos, pontosKOs: kos,
-                            pontosTotal: getPontosPosicao(posicao) + kos,
+                            nome: nome, mesa: mesaOrigem === 'preta' ? 'Preta' : 'Amarela',
+                            posicao, pontosPosicao: getPontosPosicao(posicao),
+                            kos, pontosKOs: kos, pontosTotal: getPontosPosicao(posicao) + kos,
                             dataEliminacao: new Date().toISOString(),
-                            etapa: config.etapa, premio: premio
+                            etapa: config.etapa, premio
                         });
                         return arr;
                     }, (err, committed) => {
@@ -902,7 +1178,7 @@
                     });
                 });
             } catch (err) {
-                console.error('Erro ao atribuir posição:', err);
+                console.error(err);
                 return mostrarToast('❌ Erro ao registrar eliminação. Tente novamente.');
             }
 
@@ -915,17 +1191,13 @@
                         if (i !== -1) {
                             arr[i].eliminado = true;
                             arr[i].posicaoFinal = posicaoAtribuida;
-                            arr[i].kos = kos;
-                            arr[i].premio = premio;
+                            arr[i].kos = kos; arr[i].premio = premio;
                             return current;
                         }
                     }
                     return current;
                 });
-            } catch (err) {
-                console.error('Erro ao atualizar mesas:', err);
-                mostrarToast('⚠️ Eliminação parcial: posição salva mas estado da mesa não.');
-            }
+            } catch (err) { console.error(err); }
 
             tocarSomEliminacaoVoz(nome, posicaoAtribuida);
             let msg = `✅ ${nome} eliminado em ${posicaoAtribuida}º lugar`;
@@ -939,12 +1211,6 @@
                     mostrarPopupCampeao(vivosRestantes[0]);
                 }
             }, 500);
-        }
-
-        function confirmarEliminacaoMFPopup(nome) {
-            mostrarPopupEliminacaoMF(nome, getFotoJogador(nome), async (kos, premio) => {
-                await processarEliminacao(nome, kos, premio);
-            });
         }
 
         async function transferirJogador(nome) {
@@ -971,20 +1237,22 @@
                 popup.remove();
                 const destino = origem === 'preta' ? 'amarela' : 'preta';
                 let jogadorMovido = null;
-                await db.ref('mesas').transaction(current => {
-                    if (!current) return current;
-                    const origArr = current[origem] || [];
-                    const i = origArr.findIndex(j => j.nome === nome);
-                    if (i === -1) return current;
-                    jogadorMovido = origArr.splice(i, 1)[0];
-                    current[destino] = current[destino] || [];
-                    current[destino].push(jogadorMovido);
-                    return current;
-                });
-                if (jogadorMovido) {
-                    jogadorTransferido[nome] = true;
-                    mostrarToast(`🔄 ${nome} transferido para ${destino === 'preta' ? 'Preta' : 'Amarela'}`);
-                }
+                try {
+                    await db.ref('mesas').transaction(current => {
+                        if (!current) return current;
+                        const origArr = current[origem] || [];
+                        const i = origArr.findIndex(j => j.nome === nome);
+                        if (i === -1) return current;
+                        jogadorMovido = origArr.splice(i, 1)[0];
+                        current[destino] = current[destino] || [];
+                        current[destino].push(jogadorMovido);
+                        return current;
+                    });
+                    if (jogadorMovido) {
+                        jogadorTransferido[nome] = true;
+                        mostrarToast(`🔄 ${nome} transferido para ${destino === 'preta' ? 'Preta' : 'Amarela'}`);
+                    }
+                } catch (e) { console.error(e); mostrarToast('❌ Erro na transferência.'); }
             };
         }
 
@@ -995,36 +1263,43 @@
             else if (mesasData.amarela.some(j => j.nome === nome && j.eliminado)) jog = mesasData.amarela.find(j => j.nome === nome);
             if (!jog) return mostrarToast(`❌ ${nome} não encontrado`);
 
-            await db.ref('classificacao').transaction(current => {
-                const arr = current || [];
-                return arr.filter(c => !(c.nome === nome && c.etapa === config.etapa));
-            });
-
-            await db.ref('mesas').transaction(current => {
-                if (!current) return current;
-                for (const m of ['preta', 'amarela']) {
-                    const arr = current[m] || [];
-                    const i = arr.findIndex(j => j.nome === nome);
-                    if (i !== -1) {
-                        delete arr[i].eliminado;
-                        delete arr[i].posicaoFinal;
-                        delete arr[i].kos;
-                        delete arr[i].premio;
-                        return current;
+            try {
+                await db.ref('classificacao').transaction(current => {
+                    const arr = current || [];
+                    return arr.filter(c => !(c.nome === nome && c.etapa === config.etapa));
+                });
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === nome);
+                        if (i !== -1) {
+                            delete arr[i].eliminado;
+                            delete arr[i].posicaoFinal;
+                            delete arr[i].kos;
+                            delete arr[i].premio;
+                            return current;
+                        }
                     }
+                    return current;
+                });
+                falar(`${nome} foi reintegrado ao torneio!`);
+                mostrarToast(`🎉 ${nome} reintegrado ao torneio!`);
+
+                const vivos = [...(mesasData.preta || []), ...(mesasData.amarela || [])].filter(j => !j.eliminado);
+                if (vivos.length > 9 && mesaFinalAtiva) {
+                    mesaFinalAtiva = false;
+                    await db.ref('mesaFinalAtiva').set(false);
+                    atualizarBotoesMesaFinal();
                 }
-                return current;
-            });
+            } catch (e) { console.error(e); mostrarToast('❌ Erro ao reverter.'); }
+        }
 
-            falar(`${nome} foi reintegrado ao torneio!`);
-            mostrarToast(`🎉 ${nome} reintegrado ao torneio!`);
-
-            const vivos = [...(mesasData.preta || []), ...(mesasData.amarela || [])].filter(j => !j.eliminado);
-            if (vivos.length > 9 && mesaFinalAtiva) {
-                mesaFinalAtiva = false;
-                await db.ref('mesaFinalAtiva').set(false);
-                atualizarBotoesMesaFinal();
-            }
+        async function executarReverterEliminacao() {
+            const sel = document.getElementById('selectReverterEliminado');
+            const nome = sel.value;
+            if (!nome) return mostrarToast('❌ Selecione um jogador.');
+            await reverterEliminacao(nome);
         }
 
         /* ===== MESA FINAL ===== */
@@ -1104,7 +1379,7 @@
                 temporada: TEMPORADA_ATUAL
             };
             historicoEtapas.unshift(etapa);
-            db.ref('historicoEtapas').set(historicoEtapas);
+            db.ref('historicoEtapas').set(historicoEtapas).catch(e => console.error(e));
             return true;
         }
 
@@ -1122,66 +1397,275 @@
             }
         }
 
-        function finalizarETAPARegistrarProxima(mostrarMsg = true, irParaClassif = true) {
+        async function finalizarETAPARegistrarProxima(mostrarMsg = true, irParaClassif = true) {
             if (processandoFinalizacao) return false;
             processandoFinalizacao = true;
 
-            if (!salvarEtapaNoHistorico()) {
-                if (mostrarMsg) mostrarToast('Nenhum dado para salvar.');
-                processandoFinalizacao = false;
-                return false;
+            try {
+                if (!salvarEtapaNoHistorico()) {
+                    if (mostrarMsg) mostrarToast('Nenhum dado para salvar.');
+                    processandoFinalizacao = false;
+                    return false;
+                }
+
+                const etapaAtual = historicoEtapas[0];
+                if (etapaAtual) await incorporarEtapaAoRanking(etapaAtual);
+
+                const etapaFinalizada = config.etapa;
+                if (mostrarMsg) mostrarToast(`✅ ${etapaFinalizada}ª Etapa finalizada e salva!`);
+
+                prepararProximaEtapa();
+
+                mesasData = { preta: [], amarela: [] };
+                classificacaoData = [];
+                mesaFinalAtiva = false;
+                totalJogadoresIniciais = 0;
+                melhorMaoAtual = null;
+                torneioFinalizado = false;
+                jogadorTransferido = {};
+
+                await db.ref('mesas').set(mesasData);
+                await db.ref('classificacao').set([]);
+                await db.ref('melhorMao').set(null);
+                await db.ref('mesaFinalAtiva').set(false);
+                await db.ref('torneioFinalizado').set(false);
+
+                atualizarStatsCards();
+                atualizarBotoesMesaFinal();
+                atualizarSelectMelhorMao();
+                atualizarClassificacaoAtual();
+                atualizarSelectReverter();
+                atualizarHistoricoEtapas();
+                atualizarGridJogadores();
+
+                if (irParaClassif) {
+                    document.getElementById('telaSelecao').classList.add('hidden');
+                    document.getElementById('appContainer').classList.add('hidden');
+                    document.getElementById('mesaFinalApp').classList.add('hidden');
+                    document.getElementById('telaAdmin').classList.add('hidden');
+                    document.getElementById('telaVerificarClassificacao').classList.remove('hidden');
+                    const tit = document.getElementById('classificacaoTituloEtapa');
+                    if (tit) tit.textContent = `📊 Classificação Geral da ${etapaFinalizada}ª Etapa`;
+                    setTimeout(() => {
+                        const el = document.getElementById('etapaVerificar-0');
+                        if (el) el.classList.add('show');
+                    }, 300);
+                }
+            } finally {
+                setTimeout(() => { processandoFinalizacao = false; }, 1000);
             }
-
-            const etapaAtual = historicoEtapas[0];
-            if (etapaAtual) incorporarEtapaAoRanking(etapaAtual);
-
-            const etapaFinalizada = config.etapa;
-            if (mostrarMsg) mostrarToast(`✅ ${etapaFinalizada}ª Etapa finalizada e salva!`);
-
-            prepararProximaEtapa();
-
-            mesasData = { preta: [], amarela: [] };
-            classificacaoData = [];
-            mesaFinalAtiva = false;
-            totalJogadoresIniciais = 0;
-            melhorMaoAtual = null;
-            torneioFinalizado = false;
-            jogadorTransferido = {};
-
-            db.ref('mesas').set(mesasData);
-            db.ref('classificacao').set([]);
-            db.ref('melhorMao').set(null);
-            db.ref('mesaFinalAtiva').set(false);
-            db.ref('torneioFinalizado').set(false);
-            posicoesRef.set({ ultimaPosicao: 0 });
-
-            atualizarStatsCards();
-            atualizarBotoesMesaFinal();
-            atualizarSelectMelhorMao();
-            atualizarClassificacaoAtual();
-            atualizarSelectReverter();
-            atualizarHistoricoEtapas();
-            atualizarGridJogadores();
-
-            if (irParaClassif) {
-                document.getElementById('telaSelecao').classList.add('hidden');
-                document.getElementById('appContainer').classList.add('hidden');
-                document.getElementById('mesaFinalApp').classList.add('hidden');
-                document.getElementById('telaAdmin').classList.add('hidden');
-                document.getElementById('telaVerificarClassificacao').classList.remove('hidden');
-                const tit = document.getElementById('classificacaoTituloEtapa');
-                if (tit) tit.textContent = `📊 Classificação Geral da ${etapaFinalizada}ª Etapa`;
-                setTimeout(() => {
-                    const el = document.getElementById('etapaVerificar-0');
-                    if (el) el.classList.add('show');
-                }, 300);
-            }
-
-            setTimeout(() => { processandoFinalizacao = false; }, 1000);
             return true;
         }
 
-        /* ===== DIRETORIA / ADMIN ===== */
+        /* ===== REMOÇÃO DE ETAPA (com senha) ===== */
+        function solicitarSenhaRemoverEtapa(idx) {
+            fecharPopups();
+            const etapa = historicoEtapas[idx];
+            if (!etapa) return mostrarToast('❌ Etapa não encontrada.');
+
+            const popup = document.createElement('div');
+            popup.className = 'popup-confirmacao';
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">
+                    <h3>⚠️ Remover Etapa ⚠️</h3>
+                </div>
+                <div class="popup-body">
+                    <p>Você está prestes a remover permanentemente a</p>
+                    <div class="jogador-destaque" style="font-size:1.6rem;">${etapa.etapaNumero}ª Etapa</div>
+                    <p>do <strong>histórico</strong> e do <strong>ranking geral</strong>.<br><strong>Esta ação não pode ser desfeita!</strong></p>
+                    <div class="popup-senha-input">
+                        <label>🔑 Digite a senha para confirmar:</label>
+                        <input type="password" id="senhaRemoverEtapa" placeholder="Senha">
+                    </div>
+                </div>
+                <div class="popup-buttons">
+                    <button class="btn-popup-cancelar" id="pc">Cancelar</button>
+                    <button class="btn-popup-confirmar" id="pk"
+                        style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">🗑️ Remover</button>
+                </div>
+            </div>`;
+            document.body.appendChild(popup);
+
+            popup.querySelector('#pc').onclick = () => popup.remove();
+            popup.querySelector('#pk').onclick = async () => {
+                if (popup.querySelector('#senhaRemoverEtapa').value !== SENHA_ADMIN) {
+                    return alert('Senha incorreta.');
+                }
+                popup.remove();
+                await removerEtapaCompleta(idx);
+            };
+            popup.querySelector('#senhaRemoverEtapa').addEventListener('keypress', e => {
+                if (e.key === 'Enter') popup.querySelector('#pk').click();
+            });
+        }
+
+        async function removerEtapaCompleta(idx) {
+            const etapa = historicoEtapas[idx];
+            if (!etapa) return mostrarToast('❌ Etapa não encontrada.');
+            try {
+                historicoEtapas.splice(idx, 1);
+                await db.ref('historicoEtapas').set(historicoEtapas);
+
+                await db.ref('rankingGeral').transaction(current => {
+                    const r = current || {};
+                    Object.keys(r).forEach(nome => { r[nome] = { total: 0, etapas: {} }; });
+                    historicoEtapas.forEach(e => {
+                        (e.classificacao || []).forEach(item => {
+                            if (!r[item.nome]) r[item.nome] = { total: 0, etapas: {} };
+                            r[item.nome].etapas[e.etapaNumero] = item.pontosTotal || 0;
+                        });
+                    });
+                    Object.keys(r).forEach(nome => {
+                        r[nome].total = Object.values(r[nome].etapas || {})
+                            .reduce((s, v) => s + (Number(v) || 0), 0);
+                    });
+                    return r;
+                });
+
+                mostrarToast(`🗑️ ${etapa.etapaNumero}ª Etapa removida do histórico e ranking.`);
+                atualizarHistoricoEtapas();
+                renderizarRankingGeral();
+            } catch (err) {
+                console.error(err); mostrarToast('❌ Erro ao remover etapa.');
+            }
+        }
+
+        /* ===== RANKING GERAL ===== */
+        async function adicionarJogadoresAoRanking(nomes) {
+            if (!nomes || nomes.length === 0) return;
+            try {
+                await db.ref('rankingGeral').transaction(current => {
+                    const r = current || {};
+                    nomes.forEach(nome => { if (!r[nome]) r[nome] = { total: 0, etapas: {} }; });
+                    return r;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function incorporarEtapaAoRanking(etapa) {
+            if (!etapa || !etapa.classificacao) return;
+            try {
+                await db.ref('rankingGeral').transaction(current => {
+                    const r = current || {};
+                    etapa.classificacao.forEach(item => {
+                        if (!r[item.nome]) r[item.nome] = { total: 0, etapas: {} };
+                        r[item.nome].etapas[etapa.etapaNumero] = item.pontosTotal || 0;
+                    });
+                    Object.keys(r).forEach(nome => {
+                        r[nome].total = Object.values(r[nome].etapas || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+                    });
+                    return r;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        function renderizarRankingGeral() {
+            const thead = document.getElementById('rankingGeralHead');
+            const tbody = document.getElementById('rankingGeralBody');
+            if (!thead || !tbody) return;
+
+            const todosNomes = new Set();
+            (mesasData.preta || []).forEach(j => todosNomes.add(j.nome));
+            (mesasData.amarela || []).forEach(j => todosNomes.add(j.nome));
+            Object.keys(rankingGeral).forEach(n => todosNomes.add(n));
+
+            const jogadores = Array.from(todosNomes);
+            if (jogadores.length === 0) {
+                thead.innerHTML = '<tr><th>POS</th><th>JOGADOR</th><th>PONTOS</th></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-secondary);">Nenhum jogador registrado ainda.</td></tr>';
+                return;
+            }
+
+            const etapasComPontos = new Set();
+            Object.values(rankingGeral).forEach(d => Object.keys(d.etapas || {}).forEach(e => etapasComPontos.add(e)));
+            const etapasOrdenadas = Array.from(etapasComPontos).sort((a, b) => Number(a) - Number(b));
+
+            const listaOrdenada = jogadores.map(nome => {
+                const d = rankingGeral[nome];
+                const etapas = d?.etapas || {};
+                const jogos = Object.values(etapas).filter(v => v !== undefined && v !== null).length;
+                return { nome, total: d?.total || 0, etapas, jogos };
+            }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
+
+            let posicaoAtual = 0;
+            let pontosAnterior = null;
+            const comPosicao = listaOrdenada.map((j, idx) => {
+                if (j.total !== pontosAnterior) { posicaoAtual = idx + 1; pontosAnterior = j.total; }
+                return { ...j, posicao: posicaoAtual };
+            });
+
+            const lider = comPosicao[0]?.total || 0;
+
+            thead.innerHTML = `<tr>
+                <th>POS</th>
+                <th>JOGADOR</th>
+                <th>JOGOS</th>
+                <th>PONTOS</th>
+                <th>DIF. LÍDER</th>
+                ${etapasOrdenadas.map(e => `<th>${e}ª</th>`).join('')}
+                <th>✏️</th>
+            </tr>`;
+
+            tbody.innerHTML = comPosicao.map(j => {
+                const dif = lider - j.total;
+                const medal = j.posicao === 1 ? '🥇' : j.posicao === 2 ? '🥈' : j.posicao === 3 ? '🥉' : '';
+                const classePos = j.posicao === 1 ? 'pos-1' : j.posicao === 2 ? 'pos-2' : j.posicao === 3 ? 'pos-3' : '';
+                return `<tr class="${classePos}">
+                    <td><strong>${medal} ${j.posicao}º</strong></td>
+                    <td class="classificacao-nome">
+                        <img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">
+                        ${j.nome}
+                    </td>
+                    <td>${j.jogos}</td>
+                    <td><strong style="color:var(--gold);">${j.total}</strong></td>
+                    <td>${dif === 0 ? '—' : '-' + dif}</td>
+                    ${etapasOrdenadas.map(e => `<td>${j.etapas[e] ?? '—'}</td>`).join('')}
+                    <td><button class="btn-editar-pontos" onclick="abrirEditarPontos('${j.nome.replace(/'/g,"\\'")}')">✏️</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function abrirEditarPontos(nome) {
+            jogadorEditandoPontos = nome;
+            const dados = rankingGeral[nome] || { etapas: {} };
+            const nomeEl = document.getElementById('editarPontosJogador');
+            if (nomeEl) nomeEl.textContent = nome;
+            const container = document.getElementById('editarPontosEtapas');
+            if (!container) return;
+            const etapasComPontos = new Set();
+            Object.keys(dados.etapas || {}).forEach(e => etapasComPontos.add(e));
+            for (let i = 1; i <= (config.etapa || 1); i++) etapasComPontos.add(String(i));
+            const etapasOrdenadas = Array.from(etapasComPontos).sort((a, b) => Number(a) - Number(b));
+            container.innerHTML = etapasOrdenadas.map(e => {
+                const valor = dados.etapas[e] ?? 0;
+                return `<div class="form-group" style="display:flex;align-items:center;gap:10px;">
+                    <label style="min-width:70px;margin:0;">${e}ª Etapa</label>
+                    <input type="number" class="input-pontos-etapa" data-etapa="${e}" value="${valor}" min="0" style="text-align:center;">
+                </div>`;
+            }).join('');
+            document.getElementById('modalEditarPontos').classList.add('active');
+        }
+
+        async function salvarEdicaoPontos() {
+            if (!jogadorEditandoPontos) return;
+            const inputs = document.querySelectorAll('.input-pontos-etapa');
+            const novo = {};
+            inputs.forEach(inp => { novo[inp.dataset.etapa] = parseInt(inp.value) || 0; });
+            const nome = jogadorEditandoPontos;
+            try {
+                await db.ref('rankingGeral').transaction(current => {
+                    const r = current || {};
+                    if (!r[nome]) r[nome] = { total: 0, etapas: {} };
+                    r[nome].etapas = novo;
+                    r[nome].total = Object.values(novo).reduce((s, v) => s + (Number(v) || 0), 0);
+                    return r;
+                });
+                document.getElementById('modalEditarPontos').classList.remove('active');
+                mostrarToast(`✅ Pontos de ${nome} atualizados.`);
+            } catch (e) { console.error(e); mostrarToast('❌ Erro ao salvar.'); }
+        }
+
+        /* ===== DIRETORIA ===== */
         function atualizarDiretoria() {
             const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
             const p = mesasData.preta || [], a = mesasData.amarela || [];
@@ -1197,23 +1681,24 @@
             const brutoGeral = cP.bruto + cA.bruto;
             const liquidoGeral = brutoGeral - rakeValor * 2;
 
-            if (el('diretoriaTotalJogadores')) el('diretoriaTotalJogadores').textContent = todos.length;
-            if (el('diretoriaTotalRebuys')) el('diretoriaTotalRebuys').textContent = cP.reb + cA.reb;
-            if (el('diretoriaTotalAddons')) el('diretoriaTotalAddons').textContent = cP.add + cA.add;
-            if (el('diretoriaTotalLiquido')) el('diretoriaTotalLiquido').textContent = `R$ ${liquidoGeral.toFixed(2)}`;
-            if (el('diretoriaPretaJogadores')) el('diretoriaPretaJogadores').textContent = cP.jog;
-            if (el('diretoriaPretaRebuys')) el('diretoriaPretaRebuys').textContent = cP.reb;
-            if (el('diretoriaPretaAddons')) el('diretoriaPretaAddons').textContent = cP.add;
-            if (el('diretoriaPretaFinanceiro')) el('diretoriaPretaFinanceiro').textContent = `R$ ${cP.bruto.toFixed(2)}`;
-            if (el('diretoriaPretaLiquido')) el('diretoriaPretaLiquido').textContent = `R$ ${(cP.bruto - rakeValor).toFixed(2)}`;
-            if (el('diretoriaAmarelaJogadores')) el('diretoriaAmarelaJogadores').textContent = cA.jog;
-            if (el('diretoriaAmarelaRebuys')) el('diretoriaAmarelaRebuys').textContent = cA.reb;
-            if (el('diretoriaAmarelaAddons')) el('diretoriaAmarelaAddons').textContent = cA.add;
-            if (el('diretoriaAmarelaFinanceiro')) el('diretoriaAmarelaFinanceiro').textContent = `R$ ${cA.bruto.toFixed(2)}`;
-            if (el('diretoriaAmarelaLiquido')) el('diretoriaAmarelaLiquido').textContent = `R$ ${(cA.bruto - rakeValor).toFixed(2)}`;
-            if (el('rakeAtualDisplay')) el('rakeAtualDisplay').textContent = `R$ ${rakeValor.toFixed(2)}`;
-            if (el('rakeBrutoDisplay')) el('rakeBrutoDisplay').textContent = `R$ ${(rakeValor * 2).toFixed(2)}`;
-            if (el('rakeLiquidoDisplay')) el('rakeLiquidoDisplay').textContent = `R$ ${liquidoGeral.toFixed(2)}`;
+            const set = (id, val) => { const e = el(id); if (e) e.textContent = val; };
+            set('diretoriaTotalJogadores', todos.length);
+            set('diretoriaTotalRebuys', cP.reb + cA.reb);
+            set('diretoriaTotalAddons', cP.add + cA.add);
+            set('diretoriaTotalLiquido', `R$ ${liquidoGeral.toFixed(2)}`);
+            set('diretoriaPretaJogadores', cP.jog);
+            set('diretoriaPretaRebuys', cP.reb);
+            set('diretoriaPretaAddons', cP.add);
+            set('diretoriaPretaFinanceiro', `R$ ${cP.bruto.toFixed(2)}`);
+            set('diretoriaPretaLiquido', `R$ ${(cP.bruto - rakeValor).toFixed(2)}`);
+            set('diretoriaAmarelaJogadores', cA.jog);
+            set('diretoriaAmarelaRebuys', cA.reb);
+            set('diretoriaAmarelaAddons', cA.add);
+            set('diretoriaAmarelaFinanceiro', `R$ ${cA.bruto.toFixed(2)}`);
+            set('diretoriaAmarelaLiquido', `R$ ${(cA.bruto - rakeValor).toFixed(2)}`);
+            set('rakeAtualDisplay', `R$ ${rakeValor.toFixed(2)}`);
+            set('rakeBrutoDisplay', `R$ ${(rakeValor * 2).toFixed(2)}`);
+            set('rakeLiquidoDisplay', `R$ ${liquidoGeral.toFixed(2)}`);
 
             const rank = todos.filter(j => j.rebuys > 0).sort((a, b) => b.rebuys - a.rebuys).slice(0, 10);
             const rbody = el('diretoriaRankingBody');
@@ -1222,7 +1707,6 @@
                     ? '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:16px;">Sem rebuys</td></tr>'
                     : rank.map((j, i) => `<tr><td>${i + 1}º</td><td>${j.nome}</td><td>${mesasData.preta?.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela'}</td><td><strong style="color:var(--gold);">${j.rebuys}</strong></td></tr>`).join('');
             }
-            renderizarArquivoTemporadas();
         }
 
         function atualizarAdminResumo() {
@@ -1254,14 +1738,15 @@
                 add: mesa.filter(j => j.addon).length
             });
             const cP = calc(p), cA = calc(a);
-            if (el('adminStatPretaJogadores')) el('adminStatPretaJogadores').textContent = cP.jog;
-            if (el('adminStatPretaRebuys')) el('adminStatPretaRebuys').textContent = cP.reb;
-            if (el('adminStatPretaAddons')) el('adminStatPretaAddons').textContent = cP.add;
-            if (el('adminStatAmarelaJogadores')) el('adminStatAmarelaJogadores').textContent = cA.jog;
-            if (el('adminStatAmarelaRebuys')) el('adminStatAmarelaRebuys').textContent = cA.reb;
-            if (el('adminStatAmarelaAddons')) el('adminStatAmarelaAddons').textContent = cA.add;
-            if (el('adminStatTotalRebuys')) el('adminStatTotalRebuys').textContent = cP.reb + cA.reb;
-            if (el('adminStatTotalAddons')) el('adminStatTotalAddons').textContent = cP.add + cA.add;
+            const set = (id, v) => { const e = el(id); if (e) e.textContent = v; };
+            set('adminStatPretaJogadores', cP.jog);
+            set('adminStatPretaRebuys', cP.reb);
+            set('adminStatPretaAddons', cP.add);
+            set('adminStatAmarelaJogadores', cA.jog);
+            set('adminStatAmarelaRebuys', cA.reb);
+            set('adminStatAmarelaAddons', cA.add);
+            set('adminStatTotalRebuys', cP.reb + cA.reb);
+            set('adminStatTotalAddons', cP.add + cA.add);
 
             const rank = [...p, ...a].filter(j => j.rebuys > 0).sort((a, b) => b.rebuys - a.rebuys).slice(0, 10);
             const rbody = el('adminRankingBody');
@@ -1322,6 +1807,7 @@
                 atualizarAdminEstatisticas();
                 atualizarSelectMelhorMao();
                 atualizarInfoMelhorMao();
+                atualizarEtapaPreview();
                 if (config.etapa) {
                     const sel = document.getElementById('adminSelectEtapa');
                     if (sel) sel.value = config.etapa;
@@ -1334,7 +1820,8 @@
         function abrirDiretoria() {
             document.getElementById('telaSelecao').classList.add('hidden');
             document.getElementById('telaDiretoria').classList.remove('hidden');
-            document.getElementById('rakeValorInput').value = rakeValor;
+            const inp = document.getElementById('rakeValorInput');
+            if (inp) inp.value = rakeValor;
             atualizarDiretoria();
         }
 
@@ -1346,8 +1833,10 @@
         async function salvarRake() {
             const valor = parseFloat(document.getElementById('rakeValorInput').value) || 0;
             if (valor < 0) return mostrarToast('❌ Valor inválido.');
-            await db.ref('rakeValor').set(valor);
-            mostrarToast(`💰 Rake atualizado para R$ ${valor.toFixed(2)}`);
+            try {
+                await db.ref('rakeValor').set(valor);
+                mostrarToast(`💰 Rake atualizado para R$ ${valor.toFixed(2)}`);
+            } catch (e) { console.error(e); mostrarToast('❌ Erro ao salvar rake.'); }
         }
 
         function abrirModalSenhaApagar() {
@@ -1359,14 +1848,15 @@
             const senha = document.getElementById('senhaApagarInput').value;
             if (senha !== SENHA_ADMIN) return alert('Senha incorreta.');
             document.getElementById('modalSenhaApagar').classList.remove('active');
-            await db.ref('mesas').set({ preta: [], amarela: [] });
-            await db.ref('classificacao').set([]);
-            await db.ref('melhorMao').set(null);
-            await db.ref('mesaFinalAtiva').set(false);
-            await db.ref('torneioFinalizado').set(false);
-            await posicoesRef.set({ ultimaPosicao: 0 });
-            await db.ref('config').set({ etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 });
-            mostrarToast('🗑️ Todos os dados apagados.');
+            try {
+                await db.ref('mesas').set({ preta: [], amarela: [] });
+                await db.ref('classificacao').set([]);
+                await db.ref('melhorMao').set(null);
+                await db.ref('mesaFinalAtiva').set(false);
+                await db.ref('torneioFinalizado').set(false);
+                await db.ref('config').set({ etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 });
+                mostrarToast('🗑️ Todos os dados apagados.');
+            } catch (e) { console.error(e); mostrarToast('❌ Erro ao apagar.'); }
         }
 
         /* ===== MELHOR MÃO ===== */
@@ -1374,50 +1864,21 @@
             const sel = document.getElementById('selectMelhorMao');
             const nome = sel.value;
             if (!nome) return mostrarToast('❌ Selecione um jogador.');
-            await db.ref('melhorMao').set(nome);
-            mostrarToast(`🃏 Melhor Mão: ${nome} — Addon GRÁTIS!`);
-        }
-
-        /* ===== REVERTER ===== */
-        async function executarReverterEliminacao() {
-            const sel = document.getElementById('selectReverterEliminado');
-            const nome = sel.value;
-            if (!nome) return mostrarToast('❌ Selecione um jogador.');
-            await reverterEliminacao(nome);
-        }
-
-        /* ===== CORRIGIR ===== */
-        async function salvarCorrecao() {
-            if (!jogadorCorrigindo) return;
-            const rebuys = parseInt(document.getElementById('corrigirRebuys').value) || 0;
-            const addon = document.getElementById('corrigirAddon').checked;
-            await db.ref('mesas').transaction(current => {
-                if (!current) return current;
-                for (const m of ['preta', 'amarela']) {
-                    const arr = current[m] || [];
-                    const i = arr.findIndex(j => j.nome === jogadorCorrigindo);
-                    if (i !== -1) { arr[i].rebuys = rebuys; arr[i].addon = addon; return current; }
-                }
-                return current;
-            });
-            document.getElementById('modalCorrigir').classList.remove('active');
-            mostrarToast(`✅ Valores de ${jogadorCorrigindo} corrigidos.`);
+            try {
+                await db.ref('melhorMao').set(nome);
+                mostrarToast(`🃏 Melhor Mão: ${nome} — Addon GRÁTIS!`);
+            } catch (e) { console.error(e); }
         }
 
         /* ===== INICIAR ETAPA ===== */
         async function iniciarEtapaAdmin() {
             const sel = document.getElementById('adminSelectEtapa');
             const novaEtapa = parseInt(sel.value);
-            if (!novaEtapa || novaEtapa < 1 || novaEtapa > TOTAL_ETAPAS_TEMPORADA) {
-                return mostrarToast('❌ Etapa inválida.');
-            }
-            const temDados = (mesasData.preta?.length > 0) || (mesasData.amarela?.length > 0) || classificacaoData.length > 0;
-            if (temDados && novaEtapa === config.etapa) {
-                mostrarToast('ℹ️ Esta etapa já está em andamento. Use "Apagar Dados" para reiniciar.');
-                return;
-            }
-            await db.ref('config').update({ etapa: novaEtapa });
-            mostrarToast(`🚀 ${novaEtapa}ª Etapa iniciada!`);
+            if (!novaEtapa || novaEtapa < 1 || novaEtapa > TOTAL_ETAPAS_TEMPORADA) return mostrarToast('❌ Etapa inválida.');
+            try {
+                await db.ref('config').update({ etapa: novaEtapa });
+                mostrarToast(`🚀 ${novaEtapa}ª Etapa iniciada!`);
+            } catch (e) { console.error(e); }
         }
 
         /* ===== IMPORTAR LAYOUT ===== */
@@ -1460,10 +1921,7 @@
             const parser = new DOMParser();
             const doc = parser.parseFromString(html, 'text/html');
 
-            const tabelas = Array.from(doc.querySelectorAll('table')).filter(t => {
-                const rows = t.querySelectorAll('tr');
-                return rows.length >= 2;
-            });
+            const tabelas = Array.from(doc.querySelectorAll('table')).filter(t => t.querySelectorAll('tr').length >= 2);
 
             if (tabelas.length >= 2) {
                 return {
@@ -1496,6 +1954,7 @@
                 `<div style="padding:6px 10px;background:rgba(26,46,31,0.6);border-radius:8px;margin-bottom:4px;font-size:.8rem;">${j.nome}</div>`
             ).join('') || '<p style="color:var(--text-secondary);font-size:.8rem;">Nenhum jogador</p>';
             document.getElementById('previewMesas').style.display = 'grid';
+            atualizarEtapaPreview();
         }
 
         async function processarLayoutSelecionado() {
@@ -1510,12 +1969,8 @@
                 const confirma = confirm(`Encontrados ${total} jogadores (Preta: ${resultado.preta.length}, Amarela: ${resultado.amarela.length}).\nDeseja importar para o Firebase?`);
                 if (!confirma) return;
 
-                const pretaFinal = resultado.preta.map((j, i) => ({
-                    nome: j.nome, posicao: i + 1, rebuys: 0, addon: false, eliminado: false
-                }));
-                const amarelaFinal = resultado.amarela.map((j, i) => ({
-                    nome: j.nome, posicao: i + 1, rebuys: 0, addon: false, eliminado: false
-                }));
+                const pretaFinal = resultado.preta.map((j, i) => ({ nome: j.nome, posicao: i + 1, rebuys: 0, addon: false, eliminado: false }));
+                const amarelaFinal = resultado.amarela.map((j, i) => ({ nome: j.nome, posicao: i + 1, rebuys: 0, addon: false, eliminado: false }));
 
                 await db.ref('mesas').set({ preta: pretaFinal, amarela: amarelaFinal });
                 await db.ref('config').update({ totalJogadoresEtapa: total });
@@ -1525,12 +1980,8 @@
                 await adicionarJogadoresAoRanking(todosNomes);
 
                 const fotosMap = {};
-                [...resultado.preta, ...resultado.amarela].forEach(j => {
-                    if (j.foto) fotosMap[j.nome] = j.foto;
-                });
-                if (Object.keys(fotosMap).length > 0) {
-                    await db.ref('fotosJogadores').update(fotosMap);
-                }
+                [...resultado.preta, ...resultado.amarela].forEach(j => { if (j.foto) fotosMap[j.nome] = j.foto; });
+                if (Object.keys(fotosMap).length > 0) await db.ref('fotosJogadores').update(fotosMap);
 
                 document.getElementById('importResult').style.display = 'block';
                 document.getElementById('importResult').innerHTML = `<div class="proxima-etapa-info" style="display:block;">✅ ${total} jogadores importados com sucesso!</div>`;
@@ -1539,8 +1990,7 @@
                 arquivoSelecionado = null;
                 mostrarToast(`✅ ${total} jogadores importados!`);
             } catch (err) {
-                console.error(err);
-                mostrarToast('❌ Erro ao processar arquivo.');
+                console.error(err); mostrarToast('❌ Erro ao processar arquivo.');
             }
         }
 
@@ -1549,14 +1999,11 @@
             const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
             const linhas = todos.map(j => `${j.nome},${j.rebuys || 0},${j.addon ? 'Sim' : 'Não'}`);
             const csv = 'Nome,Rebuys,Addon\n' + linhas.join('\n');
-            navigator.clipboard.writeText(csv).then(() => mostrarToast('📋 CSV copiado!'));
+            navigator.clipboard.writeText(csv).then(() => mostrarToast('📋 CSV copiado!')).catch(() => mostrarToast('❌ Erro ao copiar.'));
         }
 
-        /* ===== ABAS ADMIN ===== */
         function mudarAbaAdmin(tab) {
-            document.querySelectorAll('.nav-tab-admin').forEach(b => {
-                b.classList.toggle('active', b.dataset.adminTab === tab);
-            });
+            document.querySelectorAll('.nav-tab-admin').forEach(b => b.classList.toggle('active', b.dataset.adminTab === tab));
             document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
             const el = document.getElementById(`admin-${tab}`);
             if (el) el.classList.remove('hidden');
@@ -1564,19 +2011,130 @@
             if (tab === 'estatisticas') atualizarAdminEstatisticas();
         }
 
-        /* ===== ATUALIZAR CABEÇALHO DO PREVIEW ===== */
-        function atualizarEtapaPreview() {
-            const el = document.getElementById('previewEtapaHeader');
-            if (!el) return;
-            const num = config?.etapa || 1;
-            const data = DATAS_ETAPAS_2027[num] || 'Data a definir';
-            el.textContent = `📅 ${num}ª Etapa — ${data}`;
+        /* ===== ARQUIVAMENTO ===== */
+        async function arquivarTemporadaAntiga() {
+            try {
+                const cfgSnap = await db.ref('config').get();
+                const cfg = cfgSnap.exists() ? cfgSnap.val() : {};
+                const temporadaAtual = cfg.temporada || TEMPORADA_ANTERIOR;
+                if (temporadaAtual >= TEMPORADA_ATUAL) return;
+                const jaArquivado = await db.ref(`arquivoTemporadas/${TEMPORADA_ANTERIOR}`).get();
+                if (jaArquivado.exists()) return;
+                const [hist, mesas, classif, mm, rake] = await Promise.all([
+                    db.ref('historicoEtapas').get(), db.ref('mesas').get(),
+                    db.ref('classificacao').get(), db.ref('melhorMao').get(), db.ref('rakeValor').get()
+                ]);
+                const arquivo = {
+                    temporada: TEMPORADA_ANTERIOR, encerradaEm: new Date().toISOString(),
+                    etapaInterrompidaEm: cfg.etapa || 1,
+                    historicoEtapas: hist.exists() ? hist.val() : [],
+                    mesasSnapshot: mesas.exists() ? mesas.val() : { preta: [], amarela: [] },
+                    classificacaoSnapshot: classif.exists() ? classif.val() : [],
+                    melhorMao: mm.exists() ? mm.val() : null,
+                    rakeValor: rake.exists() ? Number(rake.val()) || 0 : 0
+                };
+                await db.ref(`arquivoTemporadas/${TEMPORADA_ANTERIOR}`).set(arquivo);
+                await db.ref('historicoEtapas').set([]);
+                await db.ref('mesas').set({ preta: [], amarela: [] });
+                await db.ref('classificacao').set([]);
+                await db.ref('melhorMao').set(null);
+                await db.ref('mesaFinalAtiva').set(false);
+                await db.ref('torneioFinalizado').set(false);
+                await db.ref('rakeValor').set(0);
+                await db.ref('rankingGeral').set({});
+                await db.ref('config').set({ etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 });
+                mostrarToast(`📦 Temporada ${TEMPORADA_ANTERIOR} arquivada. Iniciando ${TEMPORADA_ATUAL}!`);
+            } catch (err) { console.error('Arquivar:', err); }
         }
 
-        /* ===== FIREBASE LISTENERS ===== */
+        async function renderizarArquivoTemporadas() {
+            const box = document.getElementById('arquivoTemporadasList');
+            if (!box) return;
+            try {
+                const snap = await db.ref('arquivoTemporadas').get();
+                if (!snap.exists()) {
+                    box.innerHTML = '<p style="color:var(--text-secondary);font-size:.85rem;">Nenhuma temporada arquivada.</p>';
+                    return;
+                }
+                const arquivos = snap.val();
+                const anos = Object.keys(arquivos).sort((a, b) => Number(b) - Number(a));
+                box.innerHTML = anos.map(ano => {
+                    const dados = arquivos[ano];
+                    const etapas = (dados.historicoEtapas || []).length;
+                    const dataEnc = dados.encerradaEm ? new Date(dados.encerradaEm).toLocaleDateString('pt-BR') : '—';
+                    const rows = (dados.historicoEtapas || []).map(e => {
+                        const campeao = (e.classificacao || []).find(c => c.posicao === 1);
+                        return `<tr>
+                            <td>${e.etapaNumero}ª</td>
+                            <td>${e.data ? new Date(e.data).toLocaleDateString('pt-BR') : '—'}</td>
+                            <td>${campeao ? campeao.nome : '—'}</td>
+                            <td>${(e.classificacao || []).length}</td>
+                        </tr>`;
+                    }).join('');
+                    return `<div class="etapa-card">
+                        <div class="etapa-header" onclick="this.nextElementSibling.classList.toggle('show')">
+                            <div>
+                                <strong>🏆 Temporada ${ano}</strong>
+                                <div class="etapa-data">${etapas} etapa(s) · encerrada em ${dataEnc}</div>
+                            </div>
+                            <button class="btn btn-danger"
+                                onclick="event.stopPropagation(); removerTemporada('${ano}')"
+                                style="padding:6px 12px;font-size:.7rem;">🗑️</button>
+                        </div>
+                        <div class="etapa-classificacao">
+                            <table class="etapa-table">
+                                <thead><tr><th>Etapa</th><th>Data</th><th>Campeão</th><th>Classificados</th></tr></thead>
+                                <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);">Sem etapas</td></tr>'}</tbody>
+                            </table>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (err) { console.error('Arquivo:', err); }
+        }
+
+        async function removerTemporada(ano) {
+            fecharPopups();
+            const popup = document.createElement('div');
+            popup.className = 'popup-confirmacao';
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">
+                    <h3>⚠️ Remover Temporada ⚠️</h3>
+                </div>
+                <div class="popup-body">
+                    <p>Você está prestes a remover permanentemente a</p>
+                    <div class="jogador-destaque" style="font-size:1.6rem;">Temporada ${ano}</div>
+                    <p>do arquivo histórico. <strong>Esta ação não pode ser desfeita!</strong></p>
+                    <div class="popup-senha-input">
+                        <label>🔑 Digite a senha para confirmar:</label>
+                        <input type="password" id="senhaRemoverTemp" placeholder="Senha">
+                    </div>
+                </div>
+                <div class="popup-buttons">
+                    <button class="btn-popup-cancelar" id="pc">Cancelar</button>
+                    <button class="btn-popup-confirmar" id="pk"
+                        style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">🗑️ Remover</button>
+                </div>
+            </div>`;
+            document.body.appendChild(popup);
+            popup.querySelector('#pc').onclick = () => popup.remove();
+            popup.querySelector('#pk').onclick = async () => {
+                if (popup.querySelector('#senhaRemoverTemp').value !== SENHA_ADMIN) return alert('Senha incorreta.');
+                try {
+                    await db.ref(`arquivoTemporadas/${ano}`).remove();
+                    mostrarToast(`🗑️ Temporada ${ano} removida.`);
+                    popup.remove();
+                    renderizarArquivoTemporadas();
+                } catch (err) { console.error(err); mostrarToast('❌ Erro ao remover.'); }
+            };
+        }
+
+        /* ===== LISTENERS FIREBASE ===== */
         function setupFirebaseListeners() {
+            if (!db) { console.error('❌ Sem Firebase — abortando listeners'); return; }
+
             db.ref('.info/connected').on('value', snap => {
                 const status = document.getElementById('statusIndicator');
+                if (!status) return;
                 if (snap.val() === true) {
                     status.textContent = '✅ Conectado';
                     status.style.color = '';
@@ -1590,26 +2148,26 @@
                 mesasData = snap.val() || { preta: [], amarela: [] };
                 if (!Array.isArray(mesasData.preta)) mesasData.preta = [];
                 if (!Array.isArray(mesasData.amarela)) mesasData.amarela = [];
-                atualizarStatsCards();
-                atualizarGridJogadores();
-                atualizarAdminResumo();
-                atualizarAdminEstatisticas();
-                atualizarSelectMelhorMao();
-                atualizarSelectReverter();
-                atualizarDiretoria();
-                verificarMesaFinal();
+                try { atualizarStatsCards(); } catch (e) { console.warn(e); }
+                try { atualizarGridJogadores(); } catch (e) { console.warn(e); }
+                try { atualizarAdminResumo(); } catch (e) { console.warn(e); }
+                try { atualizarAdminEstatisticas(); } catch (e) { console.warn(e); }
+                try { atualizarSelectMelhorMao(); } catch (e) { console.warn(e); }
+                try { atualizarSelectReverter(); } catch (e) { console.warn(e); }
+                try { atualizarDiretoria(); } catch (e) { console.warn(e); }
+                try { verificarMesaFinal(); } catch (e) { console.warn(e); }
             });
 
             db.ref('classificacao').on('value', snap => {
                 classificacaoData = snap.val() || [];
                 if (!Array.isArray(classificacaoData)) classificacaoData = [];
-                atualizarClassificacaoAtual();
-                atualizarSelectReverter();
+                try { atualizarClassificacaoAtual(); } catch (e) { console.warn(e); }
+                try { atualizarSelectReverter(); } catch (e) { console.warn(e); }
             });
 
             db.ref('config').on('value', snap => {
                 config = snap.val() || { etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 };
-                atualizarEtapaPreview();
+                try { atualizarEtapaPreview(); } catch (e) { console.warn(e); }
                 const sel = document.getElementById('adminSelectEtapa');
                 if (sel && config.etapa) sel.value = config.etapa;
             });
@@ -1617,150 +2175,196 @@
             db.ref('historicoEtapas').on('value', snap => {
                 historicoEtapas = snap.val() || [];
                 if (!Array.isArray(historicoEtapas)) historicoEtapas = [];
-                atualizarHistoricoEtapas();
+                try { atualizarHistoricoEtapas(); } catch (e) { console.warn(e); }
             });
 
             db.ref('melhorMao').on('value', snap => {
                 melhorMaoAtual = snap.val();
-                atualizarInfoMelhorMao();
-                atualizarGridJogadores();
-                atualizarAdminResumo();
-                renderizarMesaFinal();
+                try { atualizarInfoMelhorMao(); } catch (e) { console.warn(e); }
+                try { atualizarGridJogadores(); } catch (e) { console.warn(e); }
+                try { atualizarAdminResumo(); } catch (e) { console.warn(e); }
+                try { renderizarMesaFinal(); } catch (e) { console.warn(e); }
             });
 
             db.ref('mesaFinalAtiva').on('value', snap => {
                 mesaFinalAtiva = snap.val() || false;
-                atualizarBotoesMesaFinal();
-                if (mesaFinalAtiva) renderizarMesaFinal();
+                try { atualizarBotoesMesaFinal(); } catch (e) { console.warn(e); }
+                if (mesaFinalAtiva) try { renderizarMesaFinal(); } catch (e) { console.warn(e); }
             });
 
             db.ref('torneioFinalizado').on('value', snap => {
                 torneioFinalizado = snap.val() || false;
-                atualizarBotoesMesaFinal();
+                try { atualizarBotoesMesaFinal(); } catch (e) { console.warn(e); }
             });
 
             db.ref('rankingGeral').on('value', snap => {
                 rankingGeral = snap.val() || {};
-                renderizarRankingGeral();
+                try { renderizarRankingGeral(); } catch (e) { console.warn(e); }
             });
 
             db.ref('rakeValor').on('value', snap => {
                 rakeValor = Number(snap.val()) || 0;
-                atualizarDiretoria();
+                try { atualizarDiretoria(); } catch (e) { console.warn(e); }
                 const inp = document.getElementById('rakeValorInput');
                 if (inp) inp.value = rakeValor;
             });
 
             db.ref('fotosJogadores').on('value', snap => {
                 fotosJogadores = snap.val() || {};
-                atualizarGridJogadores();
-                atualizarClassificacaoAtual();
+                try { atualizarGridJogadores(); } catch (e) { console.warn(e); }
+                try { atualizarClassificacaoAtual(); } catch (e) { console.warn(e); }
             });
         }
 
-        /* ===== EVENT LISTENERS ===== */
+        /* ===== LISTENERS UI (defensivos) ===== */
         function setupEventListeners() {
-            document.getElementById('btnSelecionarPreta').onclick = () => selecionarMesa('preta');
-            document.getElementById('btnSelecionarAmarela').onclick = () => selecionarMesa('amarela');
-            document.getElementById('btnMesaFinalTopo').onclick = irParaMesaFinal;
-            document.getElementById('btnVerificarClassificacao').onclick = abrirVerificarClassificacao;
-            document.getElementById('btnAdminTranslucido').onclick = abrirModalSenhaAdmin;
-            document.getElementById('btnVoltarDiretoria').onclick = fecharDiretoria;
-            document.getElementById('btnSalvarRake').onclick = salvarRake;
-
-            document.getElementById('btnCancelarSenhaAdmin').onclick = () => {
-                document.getElementById('modalSenhaAdmin').classList.remove('active');
+            const bind = (id, evt, fn) => {
+                const el = document.getElementById(id);
+                if (!el) { console.warn(`⚠️ #${id} não encontrado`); return; }
+                el[evt] = fn;
             };
-            document.getElementById('btnConfirmarSenhaAdmin').onclick = verificarSenhaAdmin;
 
-            document.getElementById('btnApagarDados').onclick = abrirModalSenhaApagar;
-            document.getElementById('btnVoltarAdmin').onclick = voltarParaSelecao;
-            document.getElementById('btnAplicarMelhorMao').onclick = aplicarMelhorMao;
-            document.getElementById('btnIniciarEtapaAdmin').onclick = iniciarEtapaAdmin;
+            bind('btnSelecionarPreta', 'onclick', () => selecionarMesa('preta'));
+            bind('btnSelecionarAmarela', 'onclick', () => selecionarMesa('amarela'));
+            bind('btnMesaFinalTopo', 'onclick', irParaMesaFinal);
+            bind('btnVerificarClassificacao', 'onclick', abrirVerificarClassificacao);
+            bind('btnAdminTranslucido', 'onclick', abrirModalSenhaAdmin);
+            bind('btnVoltarDiretoria', 'onclick', fecharDiretoria);
+            bind('btnSalvarRake', 'onclick', salvarRake);
 
-            document.getElementById('btnEscolherArquivo').onclick = escolherArquivo;
-            document.getElementById('fileInput').addEventListener('change', e => {
-                const file = e.target.files[0];
-                if (!file) return;
-                arquivoSelecionado = file;
-                document.getElementById('btnProcessarLayout').style.display = 'inline-block';
-                mostrarToast(`📁 ${file.name} selecionado.`);
-            });
-            document.getElementById('btnProcessarLayout').onclick = processarLayoutSelecionado;
+            bind('btnCancelarSenhaAdmin', 'onclick', () => document.getElementById('modalSenhaAdmin').classList.remove('active'));
+            bind('btnConfirmarSenhaAdmin', 'onclick', verificarSenhaAdmin);
 
-            document.getElementById('btnCopiarCSV').onclick = copiarCSV;
-            document.getElementById('btnVoltarVerificarInicio').onclick = voltarParaSelecao;
-            document.getElementById('btnReverterEliminacao').onclick = executarReverterEliminacao;
+            bind('btnApagarDados', 'onclick', abrirModalSenhaApagar);
+            bind('btnVoltarAdmin', 'onclick', voltarParaSelecao);
+            bind('btnAplicarMelhorMao', 'onclick', aplicarMelhorMao);
+            bind('btnIniciarEtapaAdmin', 'onclick', iniciarEtapaAdmin);
 
-            document.getElementById('btnCancelarEditarPontos').onclick = () => {
-                document.getElementById('modalEditarPontos').classList.remove('active');
-            };
-            document.getElementById('btnSalvarEditarPontos').onclick = salvarEdicaoPontos;
+            bind('btnEscolherArquivo', 'onclick', escolherArquivo);
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput) {
+                fileInput.addEventListener('change', e => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    arquivoSelecionado = file;
+                    const btn = document.getElementById('btnProcessarLayout');
+                    if (btn) btn.style.display = 'inline-block';
+                    mostrarToast(`📁 ${file.name} selecionado.`);
+                });
+            }
+            bind('btnProcessarLayout', 'onclick', processarLayoutSelecionado);
 
-            document.getElementById('btnVoltarParaSelecao').onclick = voltarParaSelecao;
-            document.getElementById('btnIrMesaFinal').onclick = irParaMesaFinal;
-            document.getElementById('btnVoltarMesaFinalSelecao').onclick = voltarParaSelecao;
-            document.getElementById('btnVerificarClassificacaoMF').onclick = abrirVerificarClassificacao;
+            bind('btnCopiarCSV', 'onclick', copiarCSV);
+            bind('btnVoltarVerificarInicio', 'onclick', voltarParaSelecao);
+            bind('btnReverterEliminacao', 'onclick', executarReverterEliminacao);
 
-            document.getElementById('btnCancelarCorrigir').onclick = () => {
-                document.getElementById('modalCorrigir').classList.remove('active');
-            };
-            document.getElementById('btnSalvarCorrigir').onclick = salvarCorrecao;
+            bind('btnCancelarEditarPontos', 'onclick', () => document.getElementById('modalEditarPontos').classList.remove('active'));
+            bind('btnSalvarEditarPontos', 'onclick', salvarEdicaoPontos);
 
-            document.getElementById('btnCancelarSenhaApagar').onclick = () => {
-                document.getElementById('modalSenhaApagar').classList.remove('active');
-            };
-            document.getElementById('btnConfirmarSenhaApagar').onclick = apagarTodosDados;
+            bind('btnVoltarParaSelecao', 'onclick', voltarParaSelecao);
+            bind('btnIrMesaFinal', 'onclick', irParaMesaFinal);
+            bind('btnVoltarMesaFinalSelecao', 'onclick', voltarParaSelecao);
+            bind('btnVerificarClassificacaoMF', 'onclick', abrirVerificarClassificacao);
+
+            bind('btnCancelarCorrigir', 'onclick', () => document.getElementById('modalCorrigir').classList.remove('active'));
+            bind('btnSalvarCorrigir', 'onclick', salvarCorrecao);
+
+            bind('btnCancelarSenhaApagar', 'onclick', () => document.getElementById('modalSenhaApagar').classList.remove('active'));
+            bind('btnConfirmarSenhaApagar', 'onclick', apagarTodosDados);
 
             document.querySelectorAll('.nav-tab-admin').forEach(btn => {
                 btn.onclick = () => mudarAbaAdmin(btn.dataset.adminTab);
             });
 
-            document.getElementById('logoClickArea').addEventListener('dblclick', abrirDiretoria);
+            const logo = document.getElementById('logoClickArea');
+            if (logo) logo.addEventListener('dblclick', abrirDiretoria);
         }
 
         /* ===== INIT ===== */
         async function init() {
-            // Popular dropdown de etapas
-            const sel = document.getElementById('adminSelectEtapa');
-            if (sel) {
-                sel.innerHTML = '';
-                for (let i = 1; i <= TOTAL_ETAPAS_TEMPORADA; i++) {
-                    const opt = document.createElement('option');
-                    opt.value = i;
-                    opt.textContent = `${i}ª Etapa — ${DATAS_ETAPAS_2027[i] || ''}`;
-                    sel.appendChild(opt);
+            console.log('🚀 init() iniciou');
+
+            // 1) Dropdown de etapas
+            try {
+                const sel = document.getElementById('adminSelectEtapa');
+                if (sel) {
+                    sel.innerHTML = '';
+                    for (let i = 1; i <= TOTAL_ETAPAS_TEMPORADA; i++) {
+                        const opt = document.createElement('option');
+                        opt.value = i;
+                        opt.textContent = `${i}ª Etapa — ${DATAS_ETAPAS_2027[i] || ''}`;
+                        sel.appendChild(opt);
+                    }
                 }
+            } catch (e) { console.error('dropdown:', e); }
+
+            // 2) Voz com timeout — NÃO pode travar o init
+            try {
+                vozMasculinaPadrao = await Promise.race([
+                    inicializarVozMasculina(),
+                    new Promise(res => setTimeout(() => res(null), 1500))
+                ]);
+            } catch (e) { vozMasculinaPadrao = null; }
+
+            // 3) Listeners Firebase (crítico)
+            try { setupFirebaseListeners(); } catch (e) { console.error('firebase listeners:', e); }
+
+            // 4) Listeners UI (crítico)
+            try { setupEventListeners(); } catch (e) { console.error('event listeners:', e); }
+
+            // 5) Tarefas opcionais (não travam se falharem)
+            try { await arquivarTemporadaAntiga(); } catch (e) { console.error('arquivar:', e); }
+            try { await renderizarArquivoTemporadas(); } catch (e) { console.error('arquivo:', e); }
+
+            // 6) Render inicial — cada bloco protegido
+            const safe = (fn, name) => { try { fn(); } catch (e) { console.error(`${name}:`, e); } };
+            safe(atualizarEtapaPreview, 'etapaPreview');
+            safe(atualizarStatsCards, 'statsCards');
+            safe(atualizarBotoesMesaFinal, 'botoesMF');
+            safe(atualizarSelectMelhorMao, 'selectMelhorMao');
+            safe(atualizarInfoMelhorMao, 'infoMelhorMao');
+            safe(atualizarSelectReverter, 'selectReverter');
+            safe(atualizarClassificacaoAtual, 'classifAtual');
+            safe(atualizarHistoricoEtapas, 'histEtapas');
+            safe(renderizarRankingGeral, 'rankingGeral');
+            safe(atualizarDiretoria, 'diretoria');
+            safe(atualizarAdminResumo, 'adminResumo');
+            safe(atualizarAdminEstatisticas, 'adminStats');
+
+            // 7) Fallback: garante tela de seleção visível
+            const selecao = document.getElementById('telaSelecao');
+            if (selecao) selecao.classList.remove('hidden');
+
+            // 8) Status
+            const status = document.getElementById('statusIndicator');
+            if (status && !db) {
+                status.textContent = '❌ Firebase indisponível';
+                status.style.color = '#f08a9a';
             }
 
-            await inicializarVozMasculina();
-            vozMasculinaPadrao = await inicializarVozMasculina();
-
-            setupFirebaseListeners();
-            setupEventListeners();
-
-            await arquivarTemporadaAntiga();
-            await renderizarArquivoTemporadas();
-
-            atualizarEtapaPreview();
-            atualizarStatsCards();
-            atualizarBotoesMesaFinal();
-            atualizarSelectMelhorMao();
-            atualizarInfoMelhorMao();
-            atualizarSelectReverter();
-            atualizarClassificacaoAtual();
-            atualizarHistoricoEtapas();
-            renderizarRankingGeral();
-            atualizarDiretoria();
-            atualizarAdminResumo();
-            atualizarAdminEstatisticas();
+            console.log('✅ init() concluído');
         }
 
-        document.addEventListener('DOMContentLoaded', init);
-        window.addEventListener('load', () => {
-            setTimeout(atualizarEtapaPreview, 500);
-            setTimeout(atualizarEtapaPreview, 2000);
-        });
+        // Executa init mesmo se o script carregar após DOMContentLoaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        // Garantia extra: se nada renderizou em 3s, força tela de seleção
+        setTimeout(() => {
+            const selecao = document.getElementById('telaSelecao');
+            if (selecao && selecao.classList.contains('hidden')) {
+                const app = document.getElementById('appContainer');
+                const admin = document.getElementById('telaAdmin');
+                const verif = document.getElementById('telaVerificarClassificacao');
+                const dir = document.getElementById('telaDiretoria');
+                const mf = document.getElementById('mesaFinalApp');
+                const algumVisivel = [app, admin, verif, dir, mf].some(el => el && !el.classList.contains('hidden'));
+                if (!algumVisivel) selecao.classList.remove('hidden');
+            }
+        }, 3000);
     </script>
 </body>
 </html>
