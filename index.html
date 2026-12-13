@@ -563,7 +563,7 @@
         const getPontosPosicao = p => PONTOS_POSICAO[p] || 5;
 
         let mesaAtual = 'preta';
-        let config = { etapa: 1, temporada: TEMPORADA_ATUAL };
+        let config = { etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 };
         let mesasData = { preta: [], amarela: [] };
         let classificacaoData = [];
         let historicoEtapas = [];
@@ -581,7 +581,6 @@
         let rakeValor = 0;
         let vozMasculinaPadrao = null;
         let jogadorEditandoPontos = null;
-        let configCarregado = false;
 
         const posicoesRef = db.ref('controlePosicoes');
 
@@ -753,23 +752,89 @@
             if (!box) return;
             try {
                 const snap = await db.ref('arquivoTemporadas').get();
-                if (!snap.exists()) { box.innerHTML = '<p style="color:var(--text-secondary);font-size:.85rem;">Nenhuma temporada arquivada.</p>'; return; }
+                if (!snap.exists()) {
+                    box.innerHTML = '<p style="color:var(--text-secondary);font-size:.85rem;">Nenhuma temporada arquivada.</p>';
+                    return;
+                }
                 const arquivos = snap.val();
-                box.innerHTML = Object.entries(arquivos).map(([ano, dados]) => {
+                const anos = Object.keys(arquivos).sort((a, b) => Number(b) - Number(a));
+                box.innerHTML = anos.map(ano => {
+                    const dados = arquivos[ano];
                     const etapas = (dados.historicoEtapas || []).length;
                     const dataEnc = dados.encerradaEm ? new Date(dados.encerradaEm).toLocaleDateString('pt-BR') : '—';
                     const rows = (dados.historicoEtapas || []).map(e => {
                         const campeao = (e.classificacao || []).find(c => c.posicao === 1);
-                        return `<tr><td>${e.etapaNumero}ª</td><td>${e.data ? new Date(e.data).toLocaleDateString('pt-BR') : '—'}</td><td>${campeao ? campeao.nome : '—'}</td><td>${(e.classificacao || []).length}</td></tr>`;
+                        return `<tr>
+                            <td>${e.etapaNumero}ª</td>
+                            <td>${e.data ? new Date(e.data).toLocaleDateString('pt-BR') : '—'}</td>
+                            <td>${campeao ? campeao.nome : '—'}</td>
+                            <td>${(e.classificacao || []).length}</td>
+                        </tr>`;
                     }).join('');
                     return `<div class="etapa-card">
                         <div class="etapa-header" onclick="this.nextElementSibling.classList.toggle('show')">
-                            <div><strong>🏆 Temporada ${ano}</strong><div class="etapa-data">${etapas} etapa(s) · encerrada em ${dataEnc}</div></div>
+                            <div>
+                                <strong>🏆 Temporada ${ano}</strong>
+                                <div class="etapa-data">${etapas} etapa(s) · encerrada em ${dataEnc}</div>
+                            </div>
+                            <button class="btn btn-danger"
+                                onclick="event.stopPropagation(); removerTemporada('${ano}')"
+                                title="Remover temporada"
+                                style="padding:6px 12px;font-size:.7rem;">🗑️</button>
                         </div>
-                        <div class="etapa-classificacao"><table class="etapa-table"><thead><tr><th>Etapa</th><th>Data</th><th>Campeão</th><th>Classificados</th></tr></thead><tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);">Sem etapas</td></tr>'}</tbody></table></div>
+                        <div class="etapa-classificacao">
+                            <table class="etapa-table">
+                                <thead><tr><th>Etapa</th><th>Data</th><th>Campeão</th><th>Classificados</th></tr></thead>
+                                <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);">Sem etapas</td></tr>'}</tbody>
+                            </table>
+                        </div>
                     </div>`;
                 }).join('');
             } catch (err) { console.error('Erro ao carregar arquivo:', err); }
+        }
+
+        async function removerTemporada(ano) {
+            fecharPopups();
+            const popup = document.createElement('div');
+            popup.className = 'popup-confirmacao';
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">
+                    <h3>⚠️ Remover Temporada ⚠️</h3>
+                </div>
+                <div class="popup-body">
+                    <p>Você está prestes a remover permanentemente a</p>
+                    <div class="jogador-destaque" style="font-size:1.6rem;">Temporada ${ano}</div>
+                    <p>do arquivo histórico. <strong>Esta ação não pode ser desfeita!</strong></p>
+                    <div class="popup-senha-input">
+                        <label>🔑 Digite a senha para confirmar:</label>
+                        <input type="password" id="senhaRemoverTemp" placeholder="Senha">
+                    </div>
+                </div>
+                <div class="popup-buttons">
+                    <button class="btn-popup-cancelar" id="pc">Cancelar</button>
+                    <button class="btn-popup-confirmar" id="pk"
+                        style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">🗑️ Remover</button>
+                </div>
+            </div>`;
+            document.body.appendChild(popup);
+            popup.querySelector('#pc').onclick = () => popup.remove();
+            popup.querySelector('#pk').onclick = async () => {
+                if (popup.querySelector('#senhaRemoverTemp').value !== 'poker2026') {
+                    return alert('Senha incorreta.');
+                }
+                try {
+                    await db.ref(`arquivoTemporadas/${ano}`).remove();
+                    mostrarToast(`🗑️ Temporada ${ano} removida do arquivo.`);
+                    popup.remove();
+                    renderizarArquivoTemporadas();
+                } catch (err) {
+                    console.error('Erro ao remover temporada:', err);
+                    mostrarToast('❌ Erro ao remover. Tente novamente.');
+                }
+            };
+            popup.querySelector('#senhaRemoverTemp').addEventListener('keypress', e => {
+                if (e.key === 'Enter') popup.querySelector('#pk').click();
+            });
         }
 
         /* ===== RANKING GERAL ===== */
@@ -820,24 +885,45 @@
 
             const listaOrdenada = jogadores.map(nome => {
                 const d = rankingGeral[nome];
-                return { nome, total: d?.total || 0, etapas: d?.etapas || {} };
+                const etapas = d?.etapas || {};
+                const jogos = Object.values(etapas).filter(v => v !== undefined && v !== null).length;
+                return { nome, total: d?.total || 0, etapas, jogos };
             }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
 
-            const lider = listaOrdenada[0]?.total || 0;
+            // Posição com empates
+            let posicaoAtual = 0;
+            let pontosAnterior = null;
+            const comPosicao = listaOrdenada.map((j, idx) => {
+                if (j.total !== pontosAnterior) {
+                    posicaoAtual = idx + 1;
+                    pontosAnterior = j.total;
+                }
+                return { ...j, posicao: posicaoAtual };
+            });
+
+            const lider = comPosicao[0]?.total || 0;
 
             thead.innerHTML = `<tr>
-                <th>POS</th><th>JOGADOR</th><th>PONTOS</th><th>DIF. LÍDER</th>
+                <th>POS</th>
+                <th>JOGADOR</th>
+                <th>JOGOS</th>
+                <th>PONTOS</th>
+                <th>DIF. LÍDER</th>
                 ${etapasOrdenadas.map(e => `<th>${e}ª</th>`).join('')}
                 <th>✏️</th>
             </tr>`;
 
-            tbody.innerHTML = listaOrdenada.map((j, i) => {
-                const pos = i + 1;
+            tbody.innerHTML = comPosicao.map(j => {
                 const dif = lider - j.total;
-                const classePos = pos === 1 ? 'pos-1' : pos === 2 ? 'pos-2' : pos === 3 ? 'pos-3' : '';
+                const medal = j.posicao === 1 ? '🥇' : j.posicao === 2 ? '🥈' : j.posicao === 3 ? '🥉' : '';
+                const classePos = j.posicao === 1 ? 'pos-1' : j.posicao === 2 ? 'pos-2' : j.posicao === 3 ? 'pos-3' : '';
                 return `<tr class="${classePos}">
-                    <td><strong>${pos}º</strong></td>
-                    <td class="classificacao-nome"><img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">${j.nome}</td>
+                    <td><strong>${medal} ${j.posicao}º</strong></td>
+                    <td class="classificacao-nome">
+                        <img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">
+                        ${j.nome}
+                    </td>
+                    <td>${j.jogos}</td>
                     <td><strong style="color:var(--gold);">${j.total}</strong></td>
                     <td>${dif === 0 ? '—' : '-' + dif}</td>
                     ${etapasOrdenadas.map(e => `<td>${j.etapas[e] ?? '—'}</td>`).join('')}
@@ -965,7 +1051,6 @@
                 const premio = pv === '' ? 0 : parseFloat(pv) || 0;
                 popup.remove();
 
-                const totalJogadores = config.totalJogadoresEtapa || totalJogadoresIniciais;
                 const item = {
                     nome: campeao.nome,
                     mesa: mesasData.preta?.find(j => j.nome === campeao.nome) ? 'Preta' : 'Amarela',
@@ -1229,12 +1314,6 @@
             });
         }
 
-        /**
-         * ELIMINAÇÃO ATÔMICA — compatível com múltiplos dispositivos.
-         * 1. Transação em 'classificacao' → atribui posição sequencial única
-         * 2. Transação em 'mesas' → marca o jogador como eliminado
-         * Ambas são idempotentes e seguras contra concorrência.
-         */
         async function processarEliminacao(nome, kos, premio = 0) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
 
@@ -1321,10 +1400,10 @@
 
         async function transferirJogador(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
-            let origem = null, jog = null;
-            if (mesasData.preta.some(j => j.nome === nome && !j.eliminado)) { origem = 'preta'; jog = mesasData.preta.find(j => j.nome === nome); }
-            else if (mesasData.amarela.some(j => j.nome === nome && !j.eliminado)) { origem = 'amarela'; jog = mesasData.amarela.find(j => j.nome === nome); }
-            if (!jog) return mostrarToast(`❌ ${nome} não encontrado`);
+            let origem = null;
+            if (mesasData.preta.some(j => j.nome === nome && !j.eliminado)) origem = 'preta';
+            else if (mesasData.amarela.some(j => j.nome === nome && !j.eliminado)) origem = 'amarela';
+            if (!origem) return mostrarToast(`❌ ${nome} não encontrado`);
 
             fecharPopups();
             const popup = document.createElement('div');
@@ -1662,7 +1741,6 @@
             db.ref('config').on('value', snap => {
                 config = snap.exists() ? snap.val() : { etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 };
                 if (config.totalJogadoresEtapa) totalJogadoresIniciais = config.totalJogadoresEtapa;
-                configCarregado = true;
                 const sel = document.getElementById('adminSelectEtapa');
                 if (sel) sel.value = config.etapa || 1;
                 const tit = document.getElementById('classificacaoTituloEtapa');
@@ -1683,9 +1761,7 @@
             db.ref('mesas').on('value', s => {
                 mesasData = s.exists() ? s.val() : { preta: [], amarela: [] };
                 const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
-                if (!config.totalJogadoresEtapa && todos.length > 0) {
-                    totalJogadoresIniciais = todos.length;
-                }
+                if (!config.totalJogadoresEtapa && todos.length > 0) totalJogadoresIniciais = todos.length;
                 atualizarGridJogadores();
                 atualizarStatsCards();
                 verificarMesaFinal();
@@ -1844,7 +1920,6 @@
                 await db.ref('mesaFinalAtiva').set(false);
                 mesaFinalAtiva = false; torneioFinalizado = false;
                 totalJogadoresIniciais = config.totalJogadoresEtapa;
-                // Adiciona todos jogadores ao ranking
                 const nomes = [...(mesasData.preta || []).map(j => j.nome), ...(mesasData.amarela || []).map(j => j.nome)];
                 await adicionarJogadoresAoRanking(nomes);
                 popularSelectEtapas();
@@ -1897,7 +1972,6 @@
                     await db.ref('mesas').set(mesasData);
                     await db.ref('config').set(config);
                     await posicoesRef.set({ ultimaPosicao: totalJogadoresIniciais });
-                    // Adiciona todos jogadores ao ranking
                     await adicionarJogadoresAoRanking([...preta.map(j => j.nome), ...amarela.map(j => j.nome)]);
                     atualizarGridJogadores();
                     atualizarStatsCards();
@@ -1996,7 +2070,6 @@
                 const etapaRemovida = historicoEtapas[index];
                 historicoEtapas.splice(index, 1);
                 await db.ref('historicoEtapas').set(historicoEtapas);
-                // Reconstruir ranking removendo os pontos dessa etapa
                 if (etapaRemovida) {
                     await db.ref('rankingGeral').transaction(current => {
                         const r = current || {};
@@ -2015,6 +2088,7 @@
 
         window.copiarPix = copiarPix;
         window.removerEtapaHistorico = removerEtapaHistorico;
+        window.removerTemporada = removerTemporada;
         window.registrarRebuy = registrarRebuy;
         window.registrarRebuyDuplo = registrarRebuyDuplo;
         window.registrarAddon = registrarAddon;
