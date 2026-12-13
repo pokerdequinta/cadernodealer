@@ -147,8 +147,8 @@
         .btn-warning { background: rgba(255, 122, 48, 0.2); color: #ffb07c; border-color: rgba(255, 122, 48, 0.4); }
         .btn-info { background: rgba(33, 150, 243, 0.18); color: #8fc8ff; border-color: rgba(33, 150, 243, 0.4); }
 
-        .melhor-mao-section, .reverter-section, .import-section, .admin-etapa-select, .diretoria-rake-section { background: rgba(42, 69, 49, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 20px; margin-bottom: 22px; }
-        .melhor-mao-section h3, .reverter-section h3, .import-section h3, .diretoria-rake-section h4 { font-weight: 600; font-size: 1rem; letter-spacing: .05em; color: var(--gold); margin-bottom: 12px; text-transform: uppercase; }
+        .melhor-mao-section, .reverter-section, .import-section, .admin-etapa-select, .diretoria-rake-section, .export-ranking-section { background: rgba(42, 69, 49, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 20px; margin-bottom: 22px; }
+        .melhor-mao-section h3, .reverter-section h3, .import-section h3, .diretoria-rake-section h4, .export-ranking-section h3 { font-weight: 600; font-size: 1rem; letter-spacing: .05em; color: var(--gold); margin-bottom: 12px; text-transform: uppercase; }
         .admin-etapa-select { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .admin-etapa-select label { font-weight: 600; font-size: .85rem; letter-spacing: .04em; color: var(--gold); text-transform: uppercase; }
         select, .melhor-mao-select, .reverter-select, .admin-etapa-select select, .form-group input, .popup-input-group input, .popup-senha-input input, .diretoria-rake-section .rake-row input { font-family: var(--font); width: 100%; padding: 12px 14px; color: var(--text-primary); background: rgba(26, 46, 31, 0.85); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); font-size: .9rem; outline: none; transition: border-color .2s, box-shadow .2s; }
@@ -156,22 +156,15 @@
         .melhor-mao-info, .proxima-etapa-info { padding: 12px; text-align: center; border-radius: var(--radius-pill); background: rgba(224, 177, 58, 0.1); border: 1px solid var(--border-soft); color: var(--gold-light); font-size: .85rem; font-weight: 500; }
         .proxima-etapa-info { display: none; margin-bottom: 18px; }
 
-        .resumo-table, .classificacao-table, .etapa-table, .ranking-geral-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
-        .resumo-table th, .classificacao-table th, .etapa-table th, .ranking-geral-table th { padding: 10px 8px; text-align: left; font-weight: 600; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--border-soft); }
-        .resumo-table td, .classificacao-table td, .etapa-table td, .ranking-geral-table td { padding: 10px 8px; border-bottom: 1px solid rgba(224, 177, 58, 0.08); color: var(--text-primary); }
+        .resumo-table, .classificacao-table, .etapa-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        .resumo-table th, .classificacao-table th, .etapa-table th { padding: 10px 8px; text-align: left; font-weight: 600; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--border-soft); }
+        .resumo-table td, .classificacao-table td, .etapa-table td { padding: 10px 8px; border-bottom: 1px solid rgba(224, 177, 58, 0.08); color: var(--text-primary); }
         .classificacao-table th { text-align: center; } .classificacao-table td { text-align: center; } .classificacao-table td:nth-child(2) { text-align: left; }
         .top-1 { background: rgba(224, 177, 58, 0.12); } .top-2 { background: rgba(184, 196, 184, 0.08); } .top-3 { background: rgba(205, 127, 50, 0.1); }
         .classificacao-foto { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); vertical-align: middle; margin-right: 8px; }
         .classificacao-nome { display: flex; align-items: center; gap: 8px; }
         .btn-copiar-pix-classif { padding: 5px 10px; font-size: .65rem; font-weight: 600; background: rgba(224, 177, 58, 0.18); color: var(--gold-light); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); }
 
-        .ranking-geral-table { font-size: .78rem; }
-        .ranking-geral-table th { text-align: center; padding: 8px 6px; }
-        .ranking-geral-table td { text-align: center; padding: 8px 6px; }
-        .ranking-geral-table td:nth-child(2) { text-align: left; }
-        .ranking-geral-table .pos-1 { background: rgba(255, 215, 0, 0.1); }
-        .ranking-geral-table .pos-2 { background: rgba(192, 192, 192, 0.08); }
-        .ranking-geral-table .pos-3 { background: rgba(205, 127, 50, 0.08); }
         .btn-editar-pontos { padding: 4px 8px; font-size: .65rem; font-weight: 600; background: rgba(224, 177, 58, 0.2); color: var(--gold-light); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); cursor: pointer; }
 
         .stats-mesas, .diretoria-mesas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
@@ -238,6 +231,11 @@
 
         #previewEtapaHeader { grid-column: 1 / -1; text-align: center; padding: 12px; background: rgba(224,177,58,0.12); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--gold); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .9rem; }
 
+        .export-ranking-section .export-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+        .export-ranking-section .export-buttons .btn { min-width: 180px; }
+        .export-ranking-section .edit-area { border-top: 1px solid var(--border-soft); padding-top: 16px; }
+        .export-ranking-section .edit-area label { display: block; font-size: .8rem; color: var(--text-secondary); margin-bottom: 8px; text-align: center; }
+
         @media (max-width: 640px) {
             .stats-cards { gap: 8px; }
             .stat-card { min-width: 0; padding: 10px 8px; }
@@ -247,6 +245,7 @@
             .jogador-nome { font-size: .85rem; }
             .diretoria-mesas, .stats-mesas { grid-template-columns: 1fr; }
             .logo-top h2 { font-size: .85rem; }
+            .export-ranking-section .export-buttons .btn { min-width: 100%; }
         }
         @media (min-width: 600px) and (max-width: 1024px) {
             .selecao-logo img { max-width: 120px; }
@@ -426,16 +425,25 @@
                 <h1 id="classificacaoTituloEtapa">📊 Classificação Geral</h1>
                 <button class="voltar-inicio-btn" id="btnVoltarVerificarInicio">← Voltar</button>
             </div>
-            <div style="margin-bottom:36px;">
-                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">🏆 Ranking Geral Acumulado — Temporada 2027</h3>
-                <div style="overflow-x:auto;">
-                    <table class="ranking-geral-table" id="rankingGeralTable">
-                        <thead id="rankingGeralHead"></thead>
-                        <tbody id="rankingGeralBody"></tbody>
-                    </table>
+
+            <!-- EXPORTAR RANKING (substituiu a tabela do ranking geral) -->
+            <div class="export-ranking-section" style="margin-bottom:36px;">
+                <h3 style="text-align:center;">📤 Exportar Ranking Oficial</h3>
+                <p style="margin-bottom:18px;font-size:.85rem;color:var(--text-secondary);text-align:center;">
+                    Gere o arquivo do ranking acumulado da temporada para enviar ao sistema oficial.
+                </p>
+                <div class="export-buttons">
+                    <button class="btn btn-primary" id="btnExportarRankingCSV">📊 Baixar CSV</button>
+                    <button class="btn btn-secondary" id="btnCopiarRanking">📋 Copiar p/ Planilha</button>
                 </div>
-                <p style="margin-top:10px;font-size:.78rem;color:var(--text-secondary);">Clique no ícone ✏️ para editar pontos. O ranking é recalculado automaticamente.</p>
+                <div class="edit-area">
+                    <label>✏️ Editar pontos de um jogador (opcional):</label>
+                    <select id="selectEditarPontos">
+                        <option value="">-- Selecione um jogador --</option>
+                    </select>
+                </div>
             </div>
+
             <div style="margin-bottom:36px;">
                 <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">📋 Classificação da Etapa Atual</h3>
                 <div style="overflow-x:auto;">
@@ -533,9 +541,6 @@
     <script>
         /* ========================================================
            LIMPEZA DE SERVICE WORKER ANTIGO (evita tela branca)
-           O service-worker.js original pode estar servindo uma
-           versão vazia do HTML em cache. Aqui desregistramos e
-           limpamos todos os caches. NÃO registramos SW novo.
            ======================================================== */
         (async () => {
             try {
@@ -594,6 +599,7 @@
         let classificacaoData = [];
         let historicoEtapas = [];
         let rankingGeral = {};
+        let rankingGeralComPosicao = [];
         let arquivoSelecionado = null;
         let jogadorCorrigindo = null;
         let mesaFinalAtiva = false;
@@ -1530,7 +1536,7 @@
             }
         }
 
-        /* ===== RANKING GERAL ===== */
+        /* ===== RANKING GERAL (cálculo para exportação) ===== */
         async function adicionarJogadoresAoRanking(nomes) {
             if (!nomes || nomes.length === 0) return;
             try {
@@ -1559,11 +1565,9 @@
             } catch (e) { console.error(e); }
         }
 
+        // Agora esta função NÃO renderiza tabela — apenas calcula os dados
+        // e popula o select de edição. A exportação usa rankingGeralComPosicao.
         function renderizarRankingGeral() {
-            const thead = document.getElementById('rankingGeralHead');
-            const tbody = document.getElementById('rankingGeralBody');
-            if (!thead || !tbody) return;
-
             const todosNomes = new Set();
             (mesasData.preta || []).forEach(j => todosNomes.add(j.nome));
             (mesasData.amarela || []).forEach(j => todosNomes.add(j.nome));
@@ -1571,60 +1575,131 @@
 
             const jogadores = Array.from(todosNomes);
             if (jogadores.length === 0) {
-                thead.innerHTML = '<tr><th>POS</th><th>JOGADOR</th><th>PONTOS</th></tr>';
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-secondary);">Nenhum jogador registrado ainda.</td></tr>';
+                rankingGeralComPosicao = [];
+                atualizarSelectEditarPontos();
                 return;
             }
-
-            const etapasComPontos = new Set();
-            Object.values(rankingGeral).forEach(d => Object.keys(d.etapas || {}).forEach(e => etapasComPontos.add(e)));
-            const etapasOrdenadas = Array.from(etapasComPontos).sort((a, b) => Number(a) - Number(b));
 
             const listaOrdenada = jogadores.map(nome => {
                 const d = rankingGeral[nome];
                 const etapas = d?.etapas || {};
-                const jogos = Object.values(etapas).filter(v => v !== undefined && v !== null).length;
+                const jogos = Object.values(etapas)
+                    .filter(v => v !== undefined && v !== null && Number(v) > 0).length;
                 return { nome, total: d?.total || 0, etapas, jogos };
             }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
 
             let posicaoAtual = 0;
             let pontosAnterior = null;
-            const comPosicao = listaOrdenada.map((j, idx) => {
-                if (j.total !== pontosAnterior) { posicaoAtual = idx + 1; pontosAnterior = j.total; }
+            rankingGeralComPosicao = listaOrdenada.map((j, idx) => {
+                if (j.total !== pontosAnterior) {
+                    posicaoAtual = idx + 1;
+                    pontosAnterior = j.total;
+                }
                 return { ...j, posicao: posicaoAtual };
             });
 
-            const lider = comPosicao[0]?.total || 0;
-
-            thead.innerHTML = `<tr>
-                <th>POS</th>
-                <th>JOGADOR</th>
-                <th>JOGOS</th>
-                <th>PONTOS</th>
-                <th>DIF. LÍDER</th>
-                ${etapasOrdenadas.map(e => `<th>${e}ª</th>`).join('')}
-                <th>✏️</th>
-            </tr>`;
-
-            tbody.innerHTML = comPosicao.map(j => {
-                const dif = lider - j.total;
-                const medal = j.posicao === 1 ? '🥇' : j.posicao === 2 ? '🥈' : j.posicao === 3 ? '🥉' : '';
-                const classePos = j.posicao === 1 ? 'pos-1' : j.posicao === 2 ? 'pos-2' : j.posicao === 3 ? 'pos-3' : '';
-                return `<tr class="${classePos}">
-                    <td><strong>${medal} ${j.posicao}º</strong></td>
-                    <td class="classificacao-nome">
-                        <img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">
-                        ${j.nome}
-                    </td>
-                    <td>${j.jogos}</td>
-                    <td><strong style="color:var(--gold);">${j.total}</strong></td>
-                    <td>${dif === 0 ? '—' : '-' + dif}</td>
-                    ${etapasOrdenadas.map(e => `<td>${j.etapas[e] ?? '—'}</td>`).join('')}
-                    <td><button class="btn-editar-pontos" onclick="abrirEditarPontos('${j.nome.replace(/'/g,"\\'")}')">✏️</button></td>
-                </tr>`;
-            }).join('');
+            atualizarSelectEditarPontos();
         }
 
+        /* ===== EXPORTAÇÃO DO RANKING OFICIAL ===== */
+        function atualizarSelectEditarPontos() {
+            const sel = document.getElementById('selectEditarPontos');
+            if (!sel) return;
+            const todosNomes = new Set();
+            Object.keys(rankingGeral).forEach(n => todosNomes.add(n));
+            (mesasData.preta || []).forEach(j => todosNomes.add(j.nome));
+            (mesasData.amarela || []).forEach(j => todosNomes.add(j.nome));
+            const lista = Array.from(todosNomes).sort((a, b) => a.localeCompare(b));
+            const valorAtual = sel.value;
+            sel.innerHTML = '<option value="">-- Selecione um jogador --</option>';
+            lista.forEach(nome => {
+                const opt = document.createElement('option');
+                opt.value = nome;
+                opt.textContent = nome;
+                sel.appendChild(opt);
+            });
+            if (valorAtual && lista.includes(valorAtual)) sel.value = valorAtual;
+        }
+
+        function gerarDadosRankingExport() {
+            if (!rankingGeralComPosicao || rankingGeralComPosicao.length === 0) return null;
+
+            const etapasSet = new Set();
+            rankingGeralComPosicao.forEach(j => {
+                Object.keys(j.etapas || {}).forEach(e => {
+                    if (Number(j.etapas[e]) > 0) etapasSet.add(e);
+                });
+            });
+            const etapas = Array.from(etapasSet).sort((a, b) => Number(a) - Number(b));
+
+            const header = ['Posição', 'Jogador', 'Jogos', 'Pontos Totais',
+                ...etapas.map(e => `${e}ª Etapa`)];
+            const rows = rankingGeralComPosicao.map(j => [
+                `${j.posicao}º`,
+                j.nome,
+                j.jogos,
+                j.total,
+                ...etapas.map(e => Number(j.etapas[e]) > 0 ? j.etapas[e] : '')
+            ]);
+
+            const csv = [header, ...rows]
+                .map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';'))
+                .join('\r\n');
+
+            return { csv, etapas, header, rows };
+        }
+
+        function baixarArquivo(conteudo, nome, tipo) {
+            const blob = new Blob(['\uFEFF' + conteudo], {
+                type: tipo || 'text/csv;charset=utf-8;'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = nome;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+        }
+
+        function exportarRankingCSV() {
+            renderizarRankingGeral();
+            const dados = gerarDadosRankingExport();
+            if (!dados) return mostrarToast('❌ Nenhum jogador no ranking para exportar.');
+            const data = new Date().toISOString().split('T')[0];
+            const nomeArq = `ranking-oficial-${TEMPORADA_ATUAL}-etapa${config.etapa || 1}-${data}.csv`;
+            baixarArquivo(dados.csv, nomeArq);
+            mostrarToast('📊 Ranking exportado! Verifique seus downloads.');
+        }
+
+        async function copiarRanking() {
+            renderizarRankingGeral();
+            const dados = gerarDadosRankingExport();
+            if (!dados) return mostrarToast('❌ Nenhum jogador no ranking para copiar.');
+
+            try {
+                await navigator.clipboard.writeText(dados.csv);
+                mostrarToast('📋 Ranking copiado! Cole no Excel/Google Sheets.');
+            } catch (e) {
+                const textarea = document.createElement('textarea');
+                textarea.value = dados.csv;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    mostrarToast('📋 Ranking copiado!');
+                } catch (err) {
+                    console.error(err);
+                    mostrarToast('❌ Erro ao copiar. Use o botão "Baixar CSV".');
+                }
+                document.body.removeChild(textarea);
+            }
+        }
+
+        /* ===== EDITAR PONTOS ===== */
         function abrirEditarPontos(nome) {
             jogadorEditandoPontos = nome;
             const dados = rankingGeral[nome] || { etapas: {} };
@@ -2258,6 +2333,16 @@
             bind('btnVoltarVerificarInicio', 'onclick', voltarParaSelecao);
             bind('btnReverterEliminacao', 'onclick', executarReverterEliminacao);
 
+            bind('btnExportarRankingCSV', 'onclick', exportarRankingCSV);
+            bind('btnCopiarRanking', 'onclick', copiarRanking);
+            bind('selectEditarPontos', 'onchange', (e) => {
+                const nome = e.target.value;
+                if (nome) {
+                    abrirEditarPontos(nome);
+                    e.target.value = '';
+                }
+            });
+
             bind('btnCancelarEditarPontos', 'onclick', () => document.getElementById('modalEditarPontos').classList.remove('active'));
             bind('btnSalvarEditarPontos', 'onclick', salvarEdicaoPontos);
 
@@ -2284,7 +2369,6 @@
         async function init() {
             console.log('🚀 init() iniciou');
 
-            // 1) Dropdown de etapas
             try {
                 const sel = document.getElementById('adminSelectEtapa');
                 if (sel) {
@@ -2298,7 +2382,6 @@
                 }
             } catch (e) { console.error('dropdown:', e); }
 
-            // 2) Voz com timeout — NÃO pode travar o init
             try {
                 vozMasculinaPadrao = await Promise.race([
                     inicializarVozMasculina(),
@@ -2306,17 +2389,12 @@
                 ]);
             } catch (e) { vozMasculinaPadrao = null; }
 
-            // 3) Listeners Firebase (crítico)
             try { setupFirebaseListeners(); } catch (e) { console.error('firebase listeners:', e); }
-
-            // 4) Listeners UI (crítico)
             try { setupEventListeners(); } catch (e) { console.error('event listeners:', e); }
 
-            // 5) Tarefas opcionais (não travam se falharem)
             try { await arquivarTemporadaAntiga(); } catch (e) { console.error('arquivar:', e); }
             try { await renderizarArquivoTemporadas(); } catch (e) { console.error('arquivo:', e); }
 
-            // 6) Render inicial — cada bloco protegido
             const safe = (fn, name) => { try { fn(); } catch (e) { console.error(`${name}:`, e); } };
             safe(atualizarEtapaPreview, 'etapaPreview');
             safe(atualizarStatsCards, 'statsCards');
@@ -2327,15 +2405,14 @@
             safe(atualizarClassificacaoAtual, 'classifAtual');
             safe(atualizarHistoricoEtapas, 'histEtapas');
             safe(renderizarRankingGeral, 'rankingGeral');
+            safe(atualizarSelectEditarPontos, 'selectEditarPontos');
             safe(atualizarDiretoria, 'diretoria');
             safe(atualizarAdminResumo, 'adminResumo');
             safe(atualizarAdminEstatisticas, 'adminStats');
 
-            // 7) Fallback: garante tela de seleção visível
             const selecao = document.getElementById('telaSelecao');
             if (selecao) selecao.classList.remove('hidden');
 
-            // 8) Status
             const status = document.getElementById('statusIndicator');
             if (status && !db) {
                 status.textContent = '❌ Firebase indisponível';
@@ -2345,14 +2422,12 @@
             console.log('✅ init() concluído');
         }
 
-        // Executa init mesmo se o script carregar após DOMContentLoaded
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', init);
         } else {
             init();
         }
 
-        // Garantia extra: se nada renderizou em 3s, força tela de seleção
         setTimeout(() => {
             const selecao = document.getElementById('telaSelecao');
             if (selecao && selecao.classList.contains('hidden')) {
