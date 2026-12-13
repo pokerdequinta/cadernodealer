@@ -20,9 +20,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
     <style>
-        /* ============================================================
-           DESIGN SYSTEM — TEMPORADA 2027
-           ============================================================ */
         :root {
             --bg-main: #1a2e1f;
             --surface-1: #223a28;
@@ -37,400 +34,99 @@
             --radius-pill: 999px;
             --radius-card: 18px;
             --radius-lg: 28px;
-            --radius-xl: 32px;
             --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.35);
             --shadow-gold: 0 0 22px rgba(224, 177, 58, 0.22);
             --font: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
         }
-
-        * {
-            -webkit-tap-highlight-color: transparent;
-            -webkit-touch-callout: none;
-            user-select: none;
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; margin: 0; padding: 0; box-sizing: border-box; }
         html, body { height: 100%; }
-
         body {
-            font-family: var(--font);
-            color: var(--text-primary);
+            font-family: var(--font); color: var(--text-primary);
             background-color: var(--bg-main);
             background-image:
                 radial-gradient(ellipse 90% 60% at 12% 0%, rgba(224, 177, 58, 0.08) 0%, transparent 55%),
                 radial-gradient(ellipse 70% 50% at 88% 100%, rgba(51, 80, 58, 0.55) 0%, transparent 60%),
                 radial-gradient(ellipse 60% 45% at 50% 45%, rgba(42, 69, 49, 0.35) 0%, transparent 70%);
-            background-attachment: fixed;
-            min-height: 100vh;
-            min-height: 100dvh;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+            background-attachment: fixed; min-height: 100vh; min-height: 100dvh;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
             overscroll-behavior: none;
         }
-
         @supports (padding: max(0px)) {
-            body {
-                padding-left: env(safe-area-inset-left);
-                padding-right: env(safe-area-inset-right);
-                padding-top: env(safe-area-inset-top);
-                padding-bottom: env(safe-area-inset-bottom);
-            }
+            body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
         }
-
-        .app-container, .mesa-final-app, .tela-selecao, .tela-admin,
-        .tela-verificar-classificacao, .tela-diretoria { overscroll-behavior: contain; }
-
+        .app-container, .mesa-final-app, .tela-selecao, .tela-admin, .tela-verificar-classificacao, .tela-diretoria { overscroll-behavior: contain; }
         .hidden { display: none !important; }
 
-        button, .btn, .action-btn, .selecao-btn, .voltar-btn,
-        .btn-voltar-mesa, .btn-voltar-mesa-final, .btn-ir-mesa-final,
-        .btn-mesa-final-topo, .btn-admin-translucido {
-            font-family: var(--font);
-            font-weight: 600;
-            border-radius: var(--radius-pill);
-            cursor: pointer;
-            border: none;
+        button, .btn, .action-btn, .selecao-btn, .voltar-btn, .btn-voltar-mesa, .btn-voltar-mesa-final, .btn-ir-mesa-final, .btn-mesa-final-topo, .btn-admin-translucido {
+            font-family: var(--font); font-weight: 600; border-radius: var(--radius-pill); cursor: pointer; border: none;
             transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
         }
-
-        button:hover, .btn:hover, .action-btn:hover, .selecao-btn:hover {
-            transform: translateY(-1px) scale(1.01);
-        }
+        button:hover, .btn:hover, .action-btn:hover, .selecao-btn:hover { transform: translateY(-1px) scale(1.01); }
         button:active, .btn:active, .action-btn:active { transform: scale(0.97); }
 
-        /* ---------- TELA DE SELEÇÃO ---------- */
-        .tela-selecao {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            min-height: 100dvh;
-            padding: 28px 20px 120px;
-            position: relative;
-        }
-
+        .tela-selecao { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 28px 20px 120px; position: relative; }
         .selecao-container { text-align: center; max-width: 620px; width: 100%; margin: 0 auto; }
-
         .selecao-logo { margin-bottom: 28px; position: relative; display: inline-block; }
         .selecao-logo img { max-width: 170px; pointer-events: none; filter: drop-shadow(0 0 24px rgba(224, 177, 58, 0.35)); }
         .logo-click-area { position: absolute; inset: 0; cursor: pointer; z-index: 10; opacity: 0; }
-
-        .selecao-titulo {
-            font-weight: 700;
-            font-size: clamp(1.6rem, 5vw, 2.4rem);
-            letter-spacing: .04em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 10px;
-            text-shadow: 0 0 26px rgba(224, 177, 58, 0.35);
-        }
-
-        .selecao-subtitulo {
-            color: var(--text-secondary);
-            font-weight: 400;
-            font-size: .95rem;
-            margin-bottom: 34px;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-        }
-
+        .selecao-titulo { font-weight: 700; font-size: clamp(1.6rem, 5vw, 2.4rem); letter-spacing: .04em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; text-shadow: 0 0 26px rgba(224, 177, 58, 0.35); }
+        .selecao-subtitulo { color: var(--text-secondary); font-weight: 400; font-size: .95rem; margin-bottom: 34px; letter-spacing: .08em; text-transform: uppercase; }
         .selecao-botoes { display: flex; flex-direction: column; gap: 16px; margin-bottom: 26px; }
-
-        .selecao-btn {
-            padding: 26px 22px;
-            font-size: clamp(1.2rem, 4.5vw, 1.7rem);
-            font-weight: 700;
-            letter-spacing: .05em;
-            border: 1px solid var(--border-strong);
-            background: linear-gradient(145deg, var(--surface-2), var(--surface-1));
-            color: var(--text-primary);
-            box-shadow: var(--shadow-soft);
-        }
-
-        .selecao-btn.preta {
-            border-color: rgba(248, 250, 248, 0.35);
-            background: linear-gradient(145deg, #24302a, #192420);
-        }
-
-        .selecao-btn.amarela {
-            background: linear-gradient(145deg, var(--gold), #c99a26);
-            color: #1a2e1f;
-            border-color: var(--gold-light);
-            box-shadow: 0 10px 32px rgba(224, 177, 58, 0.35);
-        }
-
+        .selecao-btn { padding: 26px 22px; font-size: clamp(1.2rem, 4.5vw, 1.7rem); font-weight: 700; letter-spacing: .05em; border: 1px solid var(--border-strong); background: linear-gradient(145deg, var(--surface-2), var(--surface-1)); color: var(--text-primary); box-shadow: var(--shadow-soft); }
+        .selecao-btn.preta { border-color: rgba(248, 250, 248, 0.35); background: linear-gradient(145deg, #24302a, #192420); }
+        .selecao-btn.amarela { background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border-color: var(--gold-light); box-shadow: 0 10px 32px rgba(224, 177, 58, 0.35); }
         .selecao-btn:hover { box-shadow: 0 0 34px rgba(224, 177, 58, 0.45); }
+        .btn-mesa-final-topo { margin-top: 14px; padding: 16px; width: 100%; font-weight: 700; font-size: 1rem; letter-spacing: .06em; background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border: 1px solid var(--gold-light); box-shadow: 0 0 26px rgba(224, 177, 58, 0.35); animation: pulse 2s infinite; }
+        .btn-mesa-final-topo.secundario { background: linear-gradient(145deg, var(--surface-3), var(--surface-2)); color: var(--text-primary); border-color: var(--border-strong); animation: none; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        .btn-admin-translucido { position: fixed; bottom: 22px; right: 20px; display: flex; align-items: center; gap: 8px; padding: 12px 22px; font-size: .82rem; letter-spacing: .08em; color: var(--text-primary); background: rgba(34, 58, 40, 0.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border-soft); box-shadow: var(--shadow-soft); z-index: 100; }
+        .btn-admin-translucido:hover { border-color: var(--border-strong); background: rgba(42, 69, 49, 0.8); box-shadow: var(--shadow-gold); }
 
-        .btn-mesa-final-topo {
-            margin-top: 14px;
-            padding: 16px;
-            width: 100%;
-            font-weight: 700;
-            font-size: 1rem;
-            letter-spacing: .06em;
-            background: linear-gradient(145deg, var(--gold), #c99a26);
-            color: #1a2e1f;
-            border: 1px solid var(--gold-light);
-            box-shadow: 0 0 26px rgba(224, 177, 58, 0.35);
-            animation: pulse 2s infinite;
-        }
-
-        .btn-mesa-final-topo.secundario {
-            background: linear-gradient(145deg, var(--surface-3), var(--surface-2));
-            color: var(--text-primary);
-            border-color: var(--border-strong);
-            animation: none;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-
-        .btn-admin-translucido {
-            position: fixed;
-            bottom: 22px;
-            right: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 22px;
-            font-size: .82rem;
-            letter-spacing: .08em;
-            color: var(--text-primary);
-            background: rgba(34, 58, 40, 0.65);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid var(--border-soft);
-            box-shadow: var(--shadow-soft);
-            z-index: 100;
-        }
-
-        .btn-admin-translucido:hover {
-            border-color: var(--border-strong);
-            background: rgba(42, 69, 49, 0.8);
-            box-shadow: var(--shadow-gold);
-        }
-
-        /* ---------- APP / MESA FINAL ---------- */
-        .app-container, .mesa-final-app {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-        }
-
-        .app-header {
-            flex-shrink: 0;
-            padding: 16px;
-            background: rgba(34, 58, 40, 0.55);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--border-soft);
-        }
-
-        .logo-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 4px 14px;
-            flex-wrap: wrap;
-        }
-
+        .app-container, .mesa-final-app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+        .app-header { flex-shrink: 0; padding: 16px; background: rgba(34, 58, 40, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-soft); }
+        .logo-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 4px 14px; flex-wrap: wrap; }
         .logo-top img { max-width: 64px; filter: drop-shadow(0 0 12px rgba(224, 177, 58, 0.35)); }
-
-        .logo-top h2 {
-            font-weight: 600;
-            font-size: 1rem;
-            letter-spacing: .04em;
-            color: var(--gold);
-            flex: 1;
-            text-align: center;
-            text-transform: uppercase;
-        }
-
-        .btn-voltar-mesa, .btn-voltar-mesa-final {
-            padding: 9px 16px;
-            font-size: .78rem;
-            background: var(--surface-3);
-            color: var(--text-primary);
-            border: 1px solid var(--border-soft);
-        }
-
-        .btn-voltar-mesa:hover, .btn-voltar-mesa-final:hover {
-            border-color: var(--border-strong);
-            box-shadow: var(--shadow-gold);
-        }
-
-        .btn-ir-mesa-final {
-            padding: 9px 16px;
-            font-size: .78rem;
-            background: linear-gradient(145deg, var(--gold), #c99a26);
-            color: #1a2e1f;
-            border: 1px solid var(--gold-light);
-            animation: pulse 2s infinite;
-        }
+        .logo-top h2 { font-weight: 600; font-size: 1rem; letter-spacing: .04em; color: var(--gold); flex: 1; text-align: center; text-transform: uppercase; }
+        .btn-voltar-mesa, .btn-voltar-mesa-final { padding: 9px 16px; font-size: .78rem; background: var(--surface-3); color: var(--text-primary); border: 1px solid var(--border-soft); }
+        .btn-voltar-mesa:hover, .btn-voltar-mesa-final:hover { border-color: var(--border-strong); box-shadow: var(--shadow-gold); }
+        .btn-ir-mesa-final { padding: 9px 16px; font-size: .78rem; background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border: 1px solid var(--gold-light); animation: pulse 2s infinite; }
 
         .stats-cards { display: flex; gap: 12px; flex-wrap: wrap; }
-
-        .stat-card {
-            flex: 1;
-            min-width: 140px;
-            padding: 14px 12px;
-            text-align: center;
-            background: rgba(34, 58, 40, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-card);
-            box-shadow: var(--shadow-soft);
-        }
-
+        .stat-card { flex: 1; min-width: 140px; padding: 14px 12px; text-align: center; background: rgba(34, 58, 40, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
         .stat-card.preta { border-color: rgba(248, 250, 248, 0.3); }
         .stat-card.amarela { border-color: var(--border-strong); }
-        .stat-card.total {
-            border-color: var(--border-strong);
-            background: linear-gradient(145deg, rgba(224, 177, 58, 0.14), rgba(34, 58, 40, 0.72));
-        }
+        .stat-card.total { border-color: var(--border-strong); background: linear-gradient(145deg, rgba(224, 177, 58, 0.14), rgba(34, 58, 40, 0.72)); }
+        .stat-card-titulo { font-weight: 600; font-size: .85rem; letter-spacing: .1em; color: var(--gold); margin-bottom: 6px; text-transform: uppercase; }
+        .stat-card-numeros { display: flex; justify-content: center; gap: 12px; font-weight: 600; font-size: 1.25rem; color: var(--text-secondary); }
+        .vivos { color: #7dd87d; } .eliminados { color: #f08a9a; } .total-num { color: var(--gold); }
 
-        .stat-card-titulo {
-            font-weight: 600;
-            font-size: .85rem;
-            letter-spacing: .1em;
-            color: var(--gold);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-        }
-
-        .stat-card-numeros {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            font-weight: 600;
-            font-size: 1.25rem;
-            color: var(--text-secondary);
-        }
-
-        .vivos { color: #7dd87d; }
-        .eliminados { color: #f08a9a; }
-        .total-num { color: var(--gold); }
-
-        .mesa-indicator {
-            margin-top: 12px;
-            padding: 10px 16px;
-            text-align: center;
-            background: rgba(34, 58, 40, 0.72);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-pill);
-            overflow: hidden;
-        }
-
-        .mesa-indicator-text {
-            font-weight: 600;
-            font-size: .95rem;
-            letter-spacing: .14em;
-            text-transform: uppercase;
-            white-space: nowrap;
-            display: inline-block;
-            color: var(--gold);
-            animation: scrollText 14s linear infinite;
-        }
-
-        @keyframes scrollText {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
-        }
+        .mesa-indicator { margin-top: 12px; padding: 10px 16px; text-align: center; background: rgba(34, 58, 40, 0.72); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); overflow: hidden; }
+        .mesa-indicator-text { font-weight: 600; font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; display: inline-block; color: var(--gold); animation: scrollText 14s linear infinite; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
 
         .jogadores-lados { flex: 1; overflow: hidden; padding: 16px; display: flex; }
         .lado-esquerdo { flex: 1; overflow-y: auto; padding: 6px; }
         .jogadores-grid { display: flex; flex-direction: column; gap: 12px; }
-
-        .jogador-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            background: rgba(42, 69, 49, 0.65);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-card);
-            transition: border-color .2s, box-shadow .2s, transform .2s;
-        }
-
-        .jogador-card:hover {
-            border-color: var(--border-strong);
-            box-shadow: var(--shadow-gold);
-        }
-
-        .jogador-card.melhor-mao {
-            border: 1px solid var(--gold);
-            background: linear-gradient(145deg, rgba(224, 177, 58, 0.16), rgba(42, 69, 49, 0.65));
-            box-shadow: var(--shadow-gold);
-            animation: glow 2s infinite;
-        }
-
-        @keyframes glow {
-            0%, 100% { box-shadow: 0 0 12px rgba(224, 177, 58, 0.25); }
-            50% { box-shadow: 0 0 28px rgba(224, 177, 58, 0.5); }
-        }
-
-        .jogador-card.eliminado {
-            opacity: .45;
-            order: 999;
-            border-color: rgba(199, 44, 72, 0.4);
-            background: rgba(42, 69, 49, 0.35);
-        }
-
+        .jogador-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(42, 69, 49, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); transition: border-color .2s, box-shadow .2s, transform .2s; }
+        .jogador-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-gold); }
+        .jogador-card.melhor-mao { border: 1px solid var(--gold); background: linear-gradient(145deg, rgba(224, 177, 58, 0.16), rgba(42, 69, 49, 0.65)); box-shadow: var(--shadow-gold); animation: glow 2s infinite; }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 12px rgba(224, 177, 58, 0.25); } 50% { box-shadow: 0 0 28px rgba(224, 177, 58, 0.5); } }
+        .jogador-card.eliminado { opacity: .45; order: 999; border-color: rgba(199, 44, 72, 0.4); background: rgba(42, 69, 49, 0.35); }
         .jogador-posicao-numero { min-width: 34px; text-align: center; font-weight: 700; font-size: 1rem; color: var(--gold); }
-
-        .jogador-foto {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid var(--border-strong);
-            background: var(--surface-3);
-        }
-
+        .jogador-foto { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: var(--surface-3); }
         .jogador-info { flex: 1; min-width: 100px; }
         .jogador-nome { font-weight: 600; font-size: .95rem; letter-spacing: .02em; }
-
         .jogador-valores { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-
-        .badge {
-            padding: 4px 11px;
-            border-radius: var(--radius-pill);
-            font-size: .72rem;
-            font-weight: 600;
-            letter-spacing: .04em;
-            border: 1px solid transparent;
-        }
-
+        .badge { padding: 4px 11px; border-radius: var(--radius-pill); font-size: .72rem; font-weight: 600; letter-spacing: .04em; border: 1px solid transparent; }
         .badge-rebuy { background: rgba(255, 122, 48, 0.2); color: #ffb07c; border-color: rgba(255, 122, 48, 0.35); }
         .badge-addon { background: rgba(125, 216, 125, 0.16); color: #a7e5a7; border-color: rgba(125, 216, 125, 0.35); }
         .badge-addon-gratis, .badge-addon-melhor-mao { background: rgba(224, 177, 58, 0.2); color: var(--gold-light); border-color: var(--border-strong); }
         .badge-eliminado { background: rgba(199, 44, 72, 0.22); color: #f08a9a; border-color: rgba(199, 44, 72, 0.4); }
         .badge-premio { background: rgba(224, 177, 58, 0.22); color: var(--gold-light); border-color: var(--border-strong); }
         .badge-transferido { background: rgba(156, 39, 176, 0.2); color: #d9a3ea; border-color: rgba(156, 39, 176, 0.4); }
-
         .jogador-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-
-        .action-btn {
-            padding: 8px 14px;
-            font-size: .72rem;
-            letter-spacing: .03em;
-            min-width: 60px;
-            border: 1px solid var(--border-soft);
-            background: var(--surface-2);
-            color: var(--text-primary);
-        }
-
+        .action-btn { padding: 8px 14px; font-size: .72rem; letter-spacing: .03em; min-width: 60px; border: 1px solid var(--border-soft); background: var(--surface-2); color: var(--text-primary); }
         .action-btn:hover { border-color: var(--border-strong); box-shadow: var(--shadow-gold); }
-
         .btn-rebuy { background: rgba(255, 122, 48, 0.22); color: #ffb07c; border-color: rgba(255, 122, 48, 0.4); }
         .btn-rebuy-duplo { background: rgba(255, 69, 0, 0.22); color: #ff9a70; border-color: rgba(255, 69, 0, 0.45); }
         .btn-addon { background: rgba(125, 216, 125, 0.16); color: #a7e5a7; border-color: rgba(125, 216, 125, 0.35); }
@@ -438,52 +134,12 @@
         .btn-eliminar { background: rgba(199, 44, 72, 0.2); color: #f08a9a; border-color: rgba(199, 44, 72, 0.4); }
         .btn-transferir-mesa { background: rgba(156, 39, 176, 0.18); color: #d9a3ea; border-color: rgba(156, 39, 176, 0.4); }
 
-        /* ---------- TELAS ADMIN / CLASSIFICAÇÃO / DIRETORIA ---------- */
-        .tela-admin, .tela-verificar-classificacao, .tela-diretoria {
-            min-height: 100vh;
-            min-height: 100dvh;
-            padding: 24px 18px 48px;
-        }
-
+        .tela-admin, .tela-verificar-classificacao, .tela-diretoria { min-height: 100vh; min-height: 100dvh; padding: 24px 18px 48px; }
         .admin-container, .verificar-container, .diretoria-container { max-width: 1200px; margin: 0 auto; }
-
-        .admin-header, .verificar-header, .diretoria-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 26px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid var(--border-soft);
-        }
-
-        .admin-header h1, .verificar-header h1, .diretoria-header h1 {
-            font-weight: 700;
-            font-size: 1.25rem;
-            letter-spacing: .05em;
-            text-transform: uppercase;
-            color: var(--gold);
-        }
-
-        .voltar-btn, .voltar-inicio-btn {
-            padding: 10px 20px;
-            font-size: .82rem;
-            background: var(--surface-2);
-            color: var(--text-primary);
-            border: 1px solid var(--border-soft);
-        }
-
-        .btn {
-            padding: 10px 18px;
-            font-size: .8rem;
-            font-weight: 600;
-            letter-spacing: .03em;
-            border: 1px solid var(--border-soft);
-            background: var(--surface-2);
-            color: var(--text-primary);
-        }
-
+        .admin-header, .verificar-header, .diretoria-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid var(--border-soft); }
+        .admin-header h1, .verificar-header h1, .diretoria-header h1 { font-weight: 700; font-size: 1.25rem; letter-spacing: .05em; text-transform: uppercase; color: var(--gold); }
+        .voltar-btn, .voltar-inicio-btn { padding: 10px 20px; font-size: .82rem; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border-soft); }
+        .btn { padding: 10px 18px; font-size: .8rem; font-weight: 600; letter-spacing: .03em; border: 1px solid var(--border-soft); background: var(--surface-2); color: var(--text-primary); }
         .btn-primary { background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border-color: var(--gold-light); }
         .btn-secondary { background: var(--surface-3); color: var(--text-primary); }
         .btn-danger { background: rgba(199, 44, 72, 0.24); color: #f08a9a; border-color: rgba(199, 44, 72, 0.45); }
@@ -491,125 +147,24 @@
         .btn-warning { background: rgba(255, 122, 48, 0.2); color: #ffb07c; border-color: rgba(255, 122, 48, 0.4); }
         .btn-info { background: rgba(33, 150, 243, 0.18); color: #8fc8ff; border-color: rgba(33, 150, 243, 0.4); }
 
-        .melhor-mao-section, .reverter-section, .import-section,
-        .admin-etapa-select, .diretoria-rake-section {
-            background: rgba(42, 69, 49, 0.65);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-card);
-            padding: 20px;
-            margin-bottom: 22px;
-        }
-
-        .melhor-mao-section h3, .reverter-section h3,
-        .import-section h3, .diretoria-rake-section h4 {
-            font-weight: 600;
-            font-size: 1rem;
-            letter-spacing: .05em;
-            color: var(--gold);
-            margin-bottom: 12px;
-            text-transform: uppercase;
-        }
-
+        .melhor-mao-section, .reverter-section, .import-section, .admin-etapa-select, .diretoria-rake-section { background: rgba(42, 69, 49, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 20px; margin-bottom: 22px; }
+        .melhor-mao-section h3, .reverter-section h3, .import-section h3, .diretoria-rake-section h4 { font-weight: 600; font-size: 1rem; letter-spacing: .05em; color: var(--gold); margin-bottom: 12px; text-transform: uppercase; }
         .admin-etapa-select { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-
-        .admin-etapa-select label {
-            font-weight: 600;
-            font-size: .85rem;
-            letter-spacing: .04em;
-            color: var(--gold);
-            text-transform: uppercase;
-        }
-
-        select, .melhor-mao-select, .reverter-select,
-        .admin-etapa-select select, .form-group input,
-        .popup-input-group input, .popup-senha-input input,
-        .diretoria-rake-section .rake-row input {
-            font-family: var(--font);
-            width: 100%;
-            padding: 12px 14px;
-            color: var(--text-primary);
-            background: rgba(26, 46, 31, 0.85);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-pill);
-            font-size: .9rem;
-            outline: none;
-            transition: border-color .2s, box-shadow .2s;
-        }
-
-        select:focus, input:focus {
-            border-color: var(--border-strong);
-            box-shadow: 0 0 0 3px rgba(224, 177, 58, 0.12);
-        }
-
-        .melhor-mao-info, .proxima-etapa-info {
-            padding: 12px;
-            text-align: center;
-            border-radius: var(--radius-pill);
-            background: rgba(224, 177, 58, 0.1);
-            border: 1px solid var(--border-soft);
-            color: var(--gold-light);
-            font-size: .85rem;
-            font-weight: 500;
-        }
-
+        .admin-etapa-select label { font-weight: 600; font-size: .85rem; letter-spacing: .04em; color: var(--gold); text-transform: uppercase; }
+        select, .melhor-mao-select, .reverter-select, .admin-etapa-select select, .form-group input, .popup-input-group input, .popup-senha-input input, .diretoria-rake-section .rake-row input { font-family: var(--font); width: 100%; padding: 12px 14px; color: var(--text-primary); background: rgba(26, 46, 31, 0.85); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); font-size: .9rem; outline: none; transition: border-color .2s, box-shadow .2s; }
+        select:focus, input:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(224, 177, 58, 0.12); }
+        .melhor-mao-info, .proxima-etapa-info { padding: 12px; text-align: center; border-radius: var(--radius-pill); background: rgba(224, 177, 58, 0.1); border: 1px solid var(--border-soft); color: var(--gold-light); font-size: .85rem; font-weight: 500; }
         .proxima-etapa-info { display: none; margin-bottom: 18px; }
 
-        .resumo-table, .classificacao-table, .etapa-table, .ranking-geral-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: .82rem;
-        }
-
-        .resumo-table th, .classificacao-table th, .etapa-table th, .ranking-geral-table th {
-            padding: 10px 8px;
-            text-align: left;
-            font-weight: 600;
-            font-size: .74rem;
-            letter-spacing: .06em;
-            text-transform: uppercase;
-            color: var(--gold);
-            border-bottom: 1px solid var(--border-soft);
-        }
-
-        .resumo-table td, .classificacao-table td, .etapa-table td, .ranking-geral-table td {
-            padding: 10px 8px;
-            border-bottom: 1px solid rgba(224, 177, 58, 0.08);
-            color: var(--text-primary);
-        }
-
-        .classificacao-table th { text-align: center; }
-        .classificacao-table td { text-align: center; }
-        .classificacao-table td:nth-child(2) { text-align: left; }
-
-        .top-1 { background: rgba(224, 177, 58, 0.12); }
-        .top-2 { background: rgba(184, 196, 184, 0.08); }
-        .top-3 { background: rgba(205, 127, 50, 0.1); }
-
-        .classificacao-foto {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid var(--border-strong);
-            vertical-align: middle;
-            margin-right: 8px;
-        }
-
+        .resumo-table, .classificacao-table, .etapa-table, .ranking-geral-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        .resumo-table th, .classificacao-table th, .etapa-table th, .ranking-geral-table th { padding: 10px 8px; text-align: left; font-weight: 600; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--border-soft); }
+        .resumo-table td, .classificacao-table td, .etapa-table td, .ranking-geral-table td { padding: 10px 8px; border-bottom: 1px solid rgba(224, 177, 58, 0.08); color: var(--text-primary); }
+        .classificacao-table th { text-align: center; } .classificacao-table td { text-align: center; } .classificacao-table td:nth-child(2) { text-align: left; }
+        .top-1 { background: rgba(224, 177, 58, 0.12); } .top-2 { background: rgba(184, 196, 184, 0.08); } .top-3 { background: rgba(205, 127, 50, 0.1); }
+        .classificacao-foto { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); vertical-align: middle; margin-right: 8px; }
         .classificacao-nome { display: flex; align-items: center; gap: 8px; }
+        .btn-copiar-pix-classif { padding: 5px 10px; font-size: .65rem; font-weight: 600; background: rgba(224, 177, 58, 0.18); color: var(--gold-light); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); }
 
-        .btn-copiar-pix-classif {
-            padding: 5px 10px;
-            font-size: .65rem;
-            font-weight: 600;
-            background: rgba(224, 177, 58, 0.18);
-            color: var(--gold-light);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-pill);
-        }
-
-        /* Ranking geral — tabela dinâmica */
         .ranking-geral-table { font-size: .78rem; }
         .ranking-geral-table th { text-align: center; padding: 8px 6px; }
         .ranking-geral-table td { text-align: center; padding: 8px 6px; }
@@ -617,354 +172,69 @@
         .ranking-geral-table .pos-1 { background: rgba(255, 215, 0, 0.1); }
         .ranking-geral-table .pos-2 { background: rgba(192, 192, 192, 0.08); }
         .ranking-geral-table .pos-3 { background: rgba(205, 127, 50, 0.08); }
-        .btn-editar-pontos {
-            padding: 4px 8px;
-            font-size: .65rem;
-            font-weight: 600;
-            background: rgba(224, 177, 58, 0.2);
-            color: var(--gold-light);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-pill);
-            cursor: pointer;
-        }
+        .btn-editar-pontos { padding: 4px 8px; font-size: .65rem; font-weight: 600; background: rgba(224, 177, 58, 0.2); color: var(--gold-light); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); cursor: pointer; }
 
-        .stats-mesas, .diretoria-mesas {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 22px;
-        }
-
-        .stats-mesa-card, .diretoria-mesa-card, .diretoria-card {
-            background: rgba(42, 69, 49, 0.65);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-card);
-            padding: 18px;
-            text-align: center;
-        }
-
-        .stats-mesa-card h4, .diretoria-mesa-card h4 {
-            font-weight: 600;
-            font-size: .9rem;
-            letter-spacing: .06em;
-            color: var(--gold);
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-
+        .stats-mesas, .diretoria-mesas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+        .stats-mesa-card, .diretoria-mesa-card, .diretoria-card { background: rgba(42, 69, 49, 0.65); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 18px; text-align: center; }
+        .stats-mesa-card h4, .diretoria-mesa-card h4 { font-weight: 600; font-size: .9rem; letter-spacing: .06em; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; }
         .stats-value { font-weight: 700; font-size: 1.7rem; color: var(--gold); }
-
-        .diretoria-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 26px;
-        }
-
+        .diretoria-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 26px; }
         .diretoria-card .valor { font-weight: 700; font-size: 2rem; color: var(--gold); }
-        .diretoria-card .label {
-            font-weight: 500;
-            font-size: .78rem;
-            letter-spacing: .06em;
-            color: var(--text-secondary);
-            margin-top: 4px;
-            text-transform: uppercase;
-        }
-
-        .diretoria-mesa-card .stat-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(224, 177, 58, 0.1);
-            font-size: .85rem;
-        }
-
+        .diretoria-card .label { font-weight: 500; font-size: .78rem; letter-spacing: .06em; color: var(--text-secondary); margin-top: 4px; text-transform: uppercase; }
+        .diretoria-mesa-card .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(224, 177, 58, 0.1); font-size: .85rem; }
         .diretoria-mesa-card .stat-row:last-child { border-bottom: none; }
         .diretoria-mesa-card.preta { border-color: rgba(248, 250, 248, 0.3); }
         .diretoria-mesa-card.amarela { border-color: var(--border-strong); }
-
         .diretoria-rake-info { margin-top: 12px; font-size: .8rem; color: var(--text-secondary); }
         .diretoria-rake-info .destaque { color: var(--gold); font-weight: 600; }
 
-        .nav-tab-admin {
-            padding: 10px 20px;
-            font-size: .8rem;
-            font-weight: 600;
-            letter-spacing: .04em;
-            background: transparent;
-            color: var(--text-secondary);
-            border: 1px solid transparent;
-            border-radius: var(--radius-pill);
-            text-transform: uppercase;
-        }
-
-        .nav-tab-admin.active {
-            background: rgba(224, 177, 58, 0.16);
-            border-color: var(--border-strong);
-            color: var(--gold);
-        }
-
-        .admin-tab-content { display: block; }
-        .admin-tab-content.hidden { display: none; }
-
-        .total-geral {
-            margin-top: 14px;
-            padding: 14px;
-            text-align: right;
-            font-weight: 700;
-            font-size: 1rem;
-            color: var(--gold);
-            background: rgba(224, 177, 58, 0.1);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-pill);
-        }
-
+        .nav-tab-admin { padding: 10px 20px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; background: transparent; color: var(--text-secondary); border: 1px solid transparent; border-radius: var(--radius-pill); text-transform: uppercase; }
+        .nav-tab-admin.active { background: rgba(224, 177, 58, 0.16); border-color: var(--border-strong); color: var(--gold); }
+        .admin-tab-content { display: block; } .admin-tab-content.hidden { display: none; }
+        .total-geral { margin-top: 14px; padding: 14px; text-align: right; font-weight: 700; font-size: 1rem; color: var(--gold); background: rgba(224, 177, 58, 0.1); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); }
         .etapas-list { max-height: 420px; overflow-y: auto; }
-
-        .etapa-card {
-            background: rgba(42, 69, 49, 0.6);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-card);
-            padding: 16px;
-            margin-bottom: 14px;
-        }
-
-        .etapa-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid rgba(224, 177, 58, 0.12);
-            cursor: pointer;
-            font-weight: 600;
-        }
-
+        .etapa-card { background: rgba(42, 69, 49, 0.6); border: 1px solid var(--border-soft); border-radius: var(--radius-card); padding: 16px; margin-bottom: 14px; }
+        .etapa-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(224, 177, 58, 0.12); cursor: pointer; font-weight: 600; }
         .etapa-data { font-size: .78rem; color: var(--text-secondary); }
-        .etapa-classificacao { display: none; margin-top: 10px; }
-        .etapa-classificacao.show { display: block; }
+        .etapa-classificacao { display: none; margin-top: 10px; } .etapa-classificacao.show { display: block; }
 
-        /* ---------- MODAIS / POPUPS ---------- */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            background: rgba(10, 18, 12, 0.85);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            padding: 18px;
-        }
-
+        .modal { display: none; position: fixed; inset: 0; z-index: 1000; justify-content: center; align-items: center; background: rgba(10, 18, 12, 0.85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 18px; }
         .modal.active { display: flex; }
-
-        .modal-content {
-            width: 100%;
-            max-width: 420px;
-            padding: 24px;
-            background: linear-gradient(150deg, var(--surface-2), var(--surface-1));
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--shadow-gold);
-        }
-
-        .modal-content h3 {
-            font-weight: 600;
-            font-size: 1.05rem;
-            letter-spacing: .05em;
-            color: var(--gold);
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-
+        .modal-content { width: 100%; max-width: 420px; padding: 24px; background: linear-gradient(150deg, var(--surface-2), var(--surface-1)); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--shadow-gold); }
+        .modal-content h3 { font-weight: 600; font-size: 1.05rem; letter-spacing: .05em; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; }
         .modal-content p { color: var(--text-secondary); font-size: .9rem; margin-bottom: 14px; }
-
         .form-group { margin-bottom: 14px; }
-        .form-group label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 500;
-            font-size: .82rem;
-            letter-spacing: .03em;
-            color: var(--gold-light);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-        }
+        .form-group label { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: .82rem; letter-spacing: .03em; color: var(--gold-light); margin-bottom: 6px; text-transform: uppercase; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 18px; } .modal-buttons .btn { flex: 1; }
 
-        .modal-buttons { display: flex; gap: 10px; margin-top: 18px; }
-        .modal-buttons .btn { flex: 1; }
-
-        .popup-confirmacao {
-            position: fixed;
-            inset: 0;
-            z-index: 2000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 18px;
-            background: rgba(10, 18, 12, 0.85);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            animation: fadeIn .18s ease-out;
-        }
-
+        .popup-confirmacao { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: center; align-items: center; padding: 18px; background: rgba(10, 18, 12, 0.85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .18s ease-out; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .popup-card {
-            width: 100%;
-            max-width: 400px;
-            overflow: hidden;
-            background: linear-gradient(150deg, var(--surface-2), var(--surface-1));
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--shadow-gold);
-            animation: slideUp .28s cubic-bezier(.2,.9,.4,1.1);
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(26px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .popup-header {
-            padding: 18px;
-            text-align: center;
-            background: linear-gradient(145deg, var(--gold), #c99a26);
-            color: #1a2e1f;
-        }
-
+        .popup-card { width: 100%; max-width: 400px; overflow: hidden; background: linear-gradient(150deg, var(--surface-2), var(--surface-1)); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--shadow-gold); animation: slideUp .28s cubic-bezier(.2,.9,.4,1.1); }
+        @keyframes slideUp { from { transform: translateY(26px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .popup-header { padding: 18px; text-align: center; background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; }
         .popup-header h3 { font-weight: 700; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; }
-
         .popup-body { padding: 22px 20px; text-align: center; }
         .popup-body p { color: var(--text-secondary); font-size: .85rem; margin-bottom: 10px; }
-
-        .jogador-info-popup {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            margin: 14px 0;
-            padding: 14px;
-            background: rgba(26, 46, 31, 0.6);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-card);
-        }
-
-        .jogador-foto-popup {
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid var(--border-strong);
-        }
-
-        .jogador-destaque {
-            font-weight: 700;
-            font-size: 1.3rem;
-            letter-spacing: .03em;
-            color: var(--gold);
-            word-break: break-word;
-            text-shadow: 0 0 14px rgba(224, 177, 58, 0.3);
-        }
-
+        .jogador-info-popup { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0; padding: 14px; background: rgba(26, 46, 31, 0.6); border: 1px solid var(--border-soft); border-radius: var(--radius-card); }
+        .jogador-foto-popup { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); }
+        .jogador-destaque { font-weight: 700; font-size: 1.3rem; letter-spacing: .03em; color: var(--gold); word-break: break-word; text-shadow: 0 0 14px rgba(224, 177, 58, 0.3); }
         .popup-buttons { display: flex; gap: 12px; padding: 0 20px 22px; }
         .popup-buttons button { flex: 1; padding: 12px 0; font-size: .82rem; letter-spacing: .04em; }
-
-        .btn-popup-cancelar {
-            background: var(--surface-3);
-            color: var(--text-secondary);
-            border: 1px solid var(--border-soft);
-        }
-
-        .btn-popup-confirmar {
-            background: linear-gradient(145deg, var(--gold), #c99a26);
-            color: #1a2e1f;
-            border: 1px solid var(--gold-light);
-            box-shadow: 0 6px 18px rgba(224, 177, 58, 0.3);
-        }
-
-        .btn-popup-confirmar.transferir {
-            background: linear-gradient(145deg, #9C27B0, #7B1FA2);
-            color: #fff;
-            border-color: rgba(156, 39, 176, 0.5);
-            box-shadow: 0 6px 18px rgba(156, 39, 176, 0.35);
-        }
-
+        .btn-popup-cancelar { background: var(--surface-3); color: var(--text-secondary); border: 1px solid var(--border-soft); }
+        .btn-popup-confirmar { background: linear-gradient(145deg, var(--gold), #c99a26); color: #1a2e1f; border: 1px solid var(--gold-light); box-shadow: 0 6px 18px rgba(224, 177, 58, 0.3); }
+        .btn-popup-confirmar.transferir { background: linear-gradient(145deg, #9C27B0, #7B1FA2); color: #fff; border-color: rgba(156, 39, 176, 0.5); box-shadow: 0 6px 18px rgba(156, 39, 176, 0.35); }
         .popup-input-group, .popup-senha-input { margin: 14px 0; text-align: left; }
-
-        .popup-input-group label, .popup-senha-input label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: .78rem;
-            font-weight: 500;
-            letter-spacing: .03em;
-            color: var(--gold-light);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-        }
-
+        .popup-input-group label, .popup-senha-input label { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 500; letter-spacing: .03em; color: var(--gold-light); margin-bottom: 6px; text-transform: uppercase; }
         .popup-input-group input, .popup-senha-input input { text-align: center; font-size: 1rem; }
 
-        .toast-notification {
-            position: fixed;
-            left: 50%;
-            bottom: 22px;
-            transform: translateX(-50%);
-            z-index: 10000;
-            padding: 12px 24px;
-            font-size: .85rem;
-            font-weight: 600;
-            text-align: center;
-            color: #1a2e1f;
-            background: linear-gradient(145deg, var(--gold-light), var(--gold));
-            border-radius: var(--radius-pill);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), var(--shadow-gold);
-            white-space: nowrap;
-            animation: toastOut 3s forwards;
-        }
+        .toast-notification { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 10000; padding: 12px 24px; font-size: .85rem; font-weight: 600; text-align: center; color: #1a2e1f; background: linear-gradient(145deg, var(--gold-light), var(--gold)); border-radius: var(--radius-pill); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), var(--shadow-gold); white-space: nowrap; animation: toastOut 3s forwards; }
+        @keyframes toastOut { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 70% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(18px); visibility: hidden; } }
 
-        @keyframes toastOut {
-            0% { opacity: 1; transform: translateX(-50%) translateY(0); }
-            70% { opacity: 1; transform: translateX(-50%) translateY(0); }
-            100% { opacity: 0; transform: translateX(-50%) translateY(18px); visibility: hidden; }
-        }
+        .status-indicator { position: fixed; left: 12px; bottom: 12px; z-index: 999; padding: 6px 14px; font-size: .7rem; font-weight: 500; color: var(--text-secondary); background: rgba(34, 58, 40, 0.7); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); backdrop-filter: blur(10px); }
 
-        .status-indicator {
-            position: fixed;
-            left: 12px;
-            bottom: 12px;
-            z-index: 999;
-            padding: 6px 14px;
-            font-size: .7rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            background: rgba(34, 58, 40, 0.7);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-pill);
-            backdrop-filter: blur(10px);
-        }
-
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(224, 177, 58, 0.35); border-radius: 3px; }
-
-        .empty-state {
-            margin: 20px;
-            padding: 40px 20px;
-            text-align: center;
-            background: rgba(42, 69, 49, 0.5);
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-card);
-        }
-
-        .empty-state h3 { color: var(--gold); margin-bottom: 12px; }
-        .empty-state p { color: var(--text-secondary); margin-bottom: 18px; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(224, 177, 58, 0.35); border-radius: 3px; }
+        .empty-state { margin: 20px; padding: 40px 20px; text-align: center; background: rgba(42, 69, 49, 0.5); border: 1px solid var(--border-soft); border-radius: var(--radius-card); }
+        .empty-state h3 { color: var(--gold); margin-bottom: 12px; } .empty-state p { color: var(--text-secondary); margin-bottom: 18px; }
 
         @media (max-width: 640px) {
             .stats-cards { gap: 8px; }
@@ -976,7 +246,6 @@
             .diretoria-mesas, .stats-mesas { grid-template-columns: 1fr; }
             .logo-top h2 { font-size: .85rem; }
         }
-
         @media (min-width: 600px) and (max-width: 1024px) {
             .selecao-logo img { max-width: 120px; }
             .selecao-btn { padding: 20px; font-size: 1.4rem; }
@@ -987,7 +256,7 @@
 
     <div class="status-indicator" id="statusIndicator">✅ Conectado</div>
 
-    <!-- ==================== TELA DE SELEÇÃO ==================== -->
+    <!-- TELA DE SELEÇÃO -->
     <div class="tela-selecao" id="telaSelecao">
         <div class="selecao-container">
             <div class="selecao-logo" id="logoAdmin">
@@ -996,29 +265,23 @@
             </div>
             <h1 class="selecao-titulo">🃏 Selecione a Mesa 🃏</h1>
             <p class="selecao-subtitulo">Temporada 2027 · Poker de Quinta</p>
-
             <div class="selecao-botoes">
                 <button class="selecao-btn preta" id="btnSelecionarPreta">♠️ MESA PRETA</button>
                 <button class="selecao-btn amarela" id="btnSelecionarAmarela">♦️ MESA AMARELA</button>
             </div>
-
             <button class="btn-mesa-final-topo" id="btnMesaFinalTopo" style="display: none;">🃏 IR PARA MESA FINAL 🃏</button>
             <button class="btn-mesa-final-topo secundario" id="btnVerificarClassificacao" style="margin-top: 10px;">📊 VERIFICAR CLASSIFICAÇÃO</button>
         </div>
-
-        <button class="btn-admin-translucido" id="btnAdminTranslucido">
-            <span class="icone">🔐</span> ADMIN
-        </button>
+        <button class="btn-admin-translucido" id="btnAdminTranslucido"><span class="icone">🔐</span> ADMIN</button>
     </div>
 
-    <!-- ==================== TELA DIRETORIA ==================== -->
+    <!-- TELA DIRETORIA -->
     <div class="tela-diretoria hidden" id="telaDiretoria">
         <div class="diretoria-container">
             <div class="diretoria-header">
                 <h1>📊 Painel da Diretoria</h1>
                 <button class="voltar-btn" id="btnVoltarDiretoria">← Voltar</button>
             </div>
-
             <div class="diretoria-rake-section">
                 <h4>💰 Configuração do Rake</h4>
                 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
@@ -1031,26 +294,12 @@
                     <strong style="color:var(--gold);">Líquido: <span id="rakeLiquidoDisplay">R$ 0,00</span></strong>
                 </div>
             </div>
-
-            <div class="diretoria-stats" id="diretoriaStats">
-                <div class="diretoria-card">
-                    <div class="valor" id="diretoriaTotalJogadores">0</div>
-                    <div class="label">Total de Jogadores</div>
-                </div>
-                <div class="diretoria-card">
-                    <div class="valor" id="diretoriaTotalRebuys">0</div>
-                    <div class="label">Total de Rebuys</div>
-                </div>
-                <div class="diretoria-card">
-                    <div class="valor" id="diretoriaTotalAddons">0</div>
-                    <div class="label">Total de Addons</div>
-                </div>
-                <div class="diretoria-card" style="border-color: var(--border-strong);">
-                    <div class="valor" id="diretoriaTotalLiquido">R$ 0</div>
-                    <div class="label">💰 Líquido (após rake)</div>
-                </div>
+            <div class="diretoria-stats">
+                <div class="diretoria-card"><div class="valor" id="diretoriaTotalJogadores">0</div><div class="label">Total de Jogadores</div></div>
+                <div class="diretoria-card"><div class="valor" id="diretoriaTotalRebuys">0</div><div class="label">Total de Rebuys</div></div>
+                <div class="diretoria-card"><div class="valor" id="diretoriaTotalAddons">0</div><div class="label">Total de Addons</div></div>
+                <div class="diretoria-card" style="border-color: var(--border-strong);"><div class="valor" id="diretoriaTotalLiquido">R$ 0</div><div class="label">💰 Líquido (após rake)</div></div>
             </div>
-
             <div class="diretoria-mesas">
                 <div class="diretoria-mesa-card preta">
                     <h4>♠️ Mesa Preta</h4>
@@ -1069,7 +318,6 @@
                     <div class="stat-row" style="color:var(--gold);"><span>Líquido</span><span id="diretoriaAmarelaLiquido">R$ 0</span></div>
                 </div>
             </div>
-
             <div style="margin-top: 20px;">
                 <h4 style="font-weight:600;font-size:1rem;letter-spacing:.05em;color:var(--gold);margin-bottom:14px;text-transform:uppercase;">🏆 Ranking de Rebuys</h4>
                 <table class="resumo-table">
@@ -1077,33 +325,24 @@
                     <tbody id="diretoriaRankingBody"></tbody>
                 </table>
             </div>
-
             <div style="margin-top: 30px;">
-                <h4 style="font-weight:600;font-size:1rem;letter-spacing:.05em;color:var(--gold);margin-bottom:14px;text-transform:uppercase;">
-                    📦 Temporadas Arquivadas
-                </h4>
+                <h4 style="font-weight:600;font-size:1rem;letter-spacing:.05em;color:var(--gold);margin-bottom:14px;text-transform:uppercase;">📦 Temporadas Arquivadas</h4>
                 <div id="arquivoTemporadasList" style="display:flex;flex-direction:column;gap:12px;"></div>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL SENHA ADMIN ==================== -->
+    <!-- MODAL SENHA ADMIN -->
     <div class="modal" id="modalSenhaAdmin">
         <div class="modal-content">
             <h3>🔐 Acesso Administrativo</h3>
             <p>Digite a senha para acessar a área administrativa:</p>
-            <div class="form-group">
-                <label>Senha</label>
-                <input type="password" id="senhaAdminInput" placeholder="Digite a senha">
-            </div>
-            <div class="modal-buttons">
-                <button class="btn btn-danger" id="btnCancelarSenhaAdmin">Cancelar</button>
-                <button class="btn btn-success" id="btnConfirmarSenhaAdmin">Confirmar</button>
-            </div>
+            <div class="form-group"><label>Senha</label><input type="password" id="senhaAdminInput" placeholder="Digite a senha"></div>
+            <div class="modal-buttons"><button class="btn btn-danger" id="btnCancelarSenhaAdmin">Cancelar</button><button class="btn btn-success" id="btnConfirmarSenhaAdmin">Confirmar</button></div>
         </div>
     </div>
 
-    <!-- ==================== TELA ADMIN ==================== -->
+    <!-- TELA ADMIN -->
     <div class="tela-admin hidden" id="telaAdmin">
         <div class="admin-container">
             <div class="admin-header">
@@ -1113,27 +352,19 @@
                     <button class="voltar-btn" id="btnVoltarAdmin">← Voltar</button>
                 </div>
             </div>
-
             <div class="melhor-mao-section">
                 <h3>🃏 Melhor Mão da Etapa Anterior</h3>
                 <p style="margin-bottom:10px;font-size:.85rem;color:var(--text-secondary);">Selecione o jogador que fez a melhor mão — ele ganhará ADDON GRÁTIS.</p>
-                <select id="selectMelhorMao" class="melhor-mao-select">
-                    <option value="">-- Selecione um jogador --</option>
-                </select>
+                <select id="selectMelhorMao" class="melhor-mao-select"><option value="">-- Selecione um jogador --</option></select>
                 <button class="btn btn-primary" id="btnAplicarMelhorMao" style="width:100%;margin-top:12px;">🎯 Aplicar Melhor Mão</button>
                 <div id="melhorMaoInfo" class="melhor-mao-info" style="margin-top:14px;display:none;"></div>
             </div>
-
             <div class="admin-etapa-select">
                 <label>📅 Etapa para iniciar:</label>
                 <select id="adminSelectEtapa" style="flex:1;min-width:220px;"></select>
                 <button class="btn btn-success" id="btnIniciarEtapaAdmin">🚀 Iniciar Etapa</button>
             </div>
-
-            <div id="proximaEtapaInfo" class="proxima-etapa-info">
-                ⏭️ Próxima etapa disponível: <strong id="proximaEtapaNumero"></strong>
-            </div>
-
+            <div id="proximaEtapaInfo" class="proxima-etapa-info">⏭️ Próxima etapa disponível: <strong id="proximaEtapaNumero"></strong></div>
             <div class="import-section">
                 <h3>📂 Importar Layout das Mesas</h3>
                 <p style="margin-bottom:14px;font-size:.85rem;color:var(--text-secondary);">Selecione o arquivo HTML exportado do Tournament Director.</p>
@@ -1144,122 +375,74 @@
                 </div>
                 <div id="importResult" style="display:none;margin-top:14px;"></div>
                 <div class="preview-mesas" id="previewMesas" style="display:none;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;">
-                    <div class="mesa-preview">
-                        <h4 style="color:var(--gold);margin-bottom:10px;">♠️ Mesa Preta (<span id="previewCountPreta">0</span>)</h4>
-                        <div id="previewPreta"></div>
-                    </div>
-                    <div class="mesa-preview">
-                        <h4 style="color:var(--gold);margin-bottom:10px;">♦️ Mesa Amarela (<span id="previewCountAmarela">0</span>)</h4>
-                        <div id="previewAmarela"></div>
-                    </div>
+                    <div class="mesa-preview"><h4 style="color:var(--gold);margin-bottom:10px;">♠️ Mesa Preta (<span id="previewCountPreta">0</span>)</h4><div id="previewPreta"></div></div>
+                    <div class="mesa-preview"><h4 style="color:var(--gold);margin-bottom:10px;">♦️ Mesa Amarela (<span id="previewCountAmarela">0</span>)</h4><div id="previewAmarela"></div></div>
                 </div>
             </div>
-
             <div style="margin-top:26px;">
                 <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
                     <button class="nav-tab-admin active" data-admin-tab="resumo">📋 Resumo Financeiro</button>
                     <button class="nav-tab-admin" data-admin-tab="estatisticas">📈 Estatísticas</button>
                 </div>
-
                 <div id="admin-resumo" class="admin-tab-content">
                     <div style="max-height:400px;overflow-y:auto;">
                         <table class="resumo-table" id="adminResumoFinanceiro">
-                            <thead>
-                                <tr><th>Jogador</th><th>Mesa</th><th>Pos.</th><th>Buy-in</th><th>Rebuys</th><th>Addon</th><th>Total</th></tr>
-                            </thead>
+                            <thead><tr><th>Jogador</th><th>Mesa</th><th>Pos.</th><th>Buy-in</th><th>Rebuys</th><th>Addon</th><th>Total</th></tr></thead>
                             <tbody id="adminResumoBody"></tbody>
                         </table>
                     </div>
                     <div class="total-geral" id="adminTotalGeral">TOTAL GERAL: R$ 0,00</div>
                     <button class="btn btn-secondary" id="btnCopiarCSV" style="margin-top:14px;width:100%;">📋 Copiar (Nome, Rebuys, Addon)</button>
                 </div>
-
                 <div id="admin-estatisticas" class="admin-tab-content hidden">
                     <div class="stats-mesas">
-                        <div class="stats-mesa-card preta">
-                            <h4>♠️ Mesa Preta</h4>
-                            <div>Jogadores: <span id="adminStatPretaJogadores">0</span></div>
-                            <div>Rebuys: <span class="stats-value" id="adminStatPretaRebuys">0</span></div>
-                            <div>Addons: <span class="stats-value" id="adminStatPretaAddons">0</span></div>
-                        </div>
-                        <div class="stats-mesa-card amarela">
-                            <h4>♦️ Mesa Amarela</h4>
-                            <div>Jogadores: <span id="adminStatAmarelaJogadores">0</span></div>
-                            <div>Rebuys: <span class="stats-value" id="adminStatAmarelaRebuys">0</span></div>
-                            <div>Addons: <span class="stats-value" id="adminStatAmarelaAddons">0</span></div>
-                        </div>
+                        <div class="stats-mesa-card preta"><h4>♠️ Mesa Preta</h4><div>Jogadores: <span id="adminStatPretaJogadores">0</span></div><div>Rebuys: <span class="stats-value" id="adminStatPretaRebuys">0</span></div><div>Addons: <span class="stats-value" id="adminStatPretaAddons">0</span></div></div>
+                        <div class="stats-mesa-card amarela"><h4>♦️ Mesa Amarela</h4><div>Jogadores: <span id="adminStatAmarelaJogadores">0</span></div><div>Rebuys: <span class="stats-value" id="adminStatAmarelaRebuys">0</span></div><div>Addons: <span class="stats-value" id="adminStatAmarelaAddons">0</span></div></div>
                     </div>
                     <div class="stats-mesas">
-                        <div class="stats-mesa-card">
-                            <h4>🔄 Total Rebuys</h4>
-                            <div class="stats-value" id="adminStatTotalRebuys">0</div>
-                        </div>
-                        <div class="stats-mesa-card">
-                            <h4>💎 Total Addons</h4>
-                            <div class="stats-value" id="adminStatTotalAddons">0</div>
-                        </div>
+                        <div class="stats-mesa-card"><h4>🔄 Total Rebuys</h4><div class="stats-value" id="adminStatTotalRebuys">0</div></div>
+                        <div class="stats-mesa-card"><h4>💎 Total Addons</h4><div class="stats-value" id="adminStatTotalAddons">0</div></div>
                     </div>
                     <h4 style="color:var(--gold);margin:14px 0 8px;font-size:.9rem;letter-spacing:.05em;">🃏 Ranking de Rebuys</h4>
-                    <table class="resumo-table">
-                        <thead><tr><th>#</th><th>Jogador</th><th>Mesa</th><th>Rebuys</th></tr></thead>
-                        <tbody id="adminRankingBody"></tbody>
-                    </table>
+                    <table class="resumo-table"><thead><tr><th>#</th><th>Jogador</th><th>Mesa</th><th>Rebuys</th></tr></thead><tbody id="adminRankingBody"></tbody></table>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ==================== TELA CLASSIFICAÇÃO / RANKING GERAL ==================== -->
+    <!-- TELA CLASSIFICAÇÃO / RANKING -->
     <div class="tela-verificar-classificacao hidden" id="telaVerificarClassificacao">
         <div class="verificar-container">
             <div class="verificar-header">
                 <h1 id="classificacaoTituloEtapa">📊 Classificação Geral</h1>
                 <button class="voltar-inicio-btn" id="btnVoltarVerificarInicio">← Voltar</button>
             </div>
-
-            <!-- Ranking Geral Acumulado -->
             <div style="margin-bottom:36px;">
-                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">
-                    🏆 Ranking Geral Acumulado — Temporada 2027
-                </h3>
+                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">🏆 Ranking Geral Acumulado — Temporada 2027</h3>
                 <div style="overflow-x:auto;">
                     <table class="ranking-geral-table" id="rankingGeralTable">
                         <thead id="rankingGeralHead"></thead>
                         <tbody id="rankingGeralBody"></tbody>
                     </table>
                 </div>
-                <p style="margin-top:10px;font-size:.78rem;color:var(--text-secondary);">
-                    Clique no ícone ✏️ ao lado de um jogador para editar os pontos de qualquer etapa. O total e o ranking são recalculados automaticamente.
-                </p>
+                <p style="margin-top:10px;font-size:.78rem;color:var(--text-secondary);">Clique no ícone ✏️ para editar pontos. O ranking é recalculado automaticamente.</p>
             </div>
-
-            <!-- Classificação da etapa atual -->
             <div style="margin-bottom:36px;">
-                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">
-                    📋 Classificação da Etapa Atual
-                </h3>
+                <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">📋 Classificação da Etapa Atual</h3>
                 <div style="overflow-x:auto;">
                     <table class="classificacao-table" id="classificacaoTableAtual">
-                        <thead>
-                            <tr><th>Posição</th><th>Jogador</th><th>Pontos Posição</th><th>KO's</th><th>Pontos Totais</th><th>Prêmio (R$)</th><th>PIX</th></tr>
-                        </thead>
+                        <thead><tr><th>Posição</th><th>Jogador</th><th>Pontos Posição</th><th>KO's</th><th>Pontos Totais</th><th>Prêmio (R$)</th><th>PIX</th></tr></thead>
                         <tbody id="classificacaoBodyAtual"></tbody>
                     </table>
                 </div>
             </div>
-
-            <!-- Reverter eliminação -->
-            <div class="reverter-section" id="reverterSection">
+            <div class="reverter-section">
                 <h3>🔄 Reverter Eliminação Incorreta</h3>
                 <p style="margin-bottom:10px;font-size:.85rem;color:var(--text-secondary);">Se um jogador foi eliminado por engano, selecione-o abaixo para restaurá-lo.</p>
-                <select id="selectReverterEliminado" class="reverter-select">
-                    <option value="">-- Selecione um jogador eliminado --</option>
-                </select>
+                <select id="selectReverterEliminado" class="reverter-select"><option value="">-- Selecione um jogador eliminado --</option></select>
                 <button class="btn btn-info" id="btnReverterEliminacao" style="width:100%;margin-top:12px;">↩️ Reverter Eliminação</button>
                 <div id="reverterInfo" class="melhor-mao-info" style="margin-top:14px;display:none;"></div>
             </div>
-
-            <!-- Histórico de etapas -->
             <div style="margin-bottom:20px;">
                 <h3 style="color:var(--gold);font-size:1rem;letter-spacing:.05em;margin-bottom:12px;">📜 Histórico de Etapas — Temporada Atual</h3>
                 <div id="etapasListVerificar" class="etapas-list"></div>
@@ -1267,7 +450,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL EDITAR PONTOS ==================== -->
+    <!-- MODAL EDITAR PONTOS -->
     <div class="modal" id="modalEditarPontos">
         <div class="modal-content" style="max-width:500px;">
             <h3>✏️ Editar Pontos</h3>
@@ -1280,7 +463,7 @@
         </div>
     </div>
 
-    <!-- ==================== TELA PRINCIPAL ==================== -->
+    <!-- TELA PRINCIPAL -->
     <div class="app-container hidden" id="appContainer">
         <div class="app-header">
             <div class="logo-top">
@@ -1291,53 +474,17 @@
                     <button class="btn-ir-mesa-final" id="btnIrMesaFinal" style="display:none;">🃏 Final</button>
                 </div>
             </div>
-
-            <div class="stats-cards" id="statsCards">
-                <div class="stat-card preta">
-                    <div class="stat-card-titulo">♠️ Preta</div>
-                    <div class="stat-card-numeros">
-                        <span class="vivos" id="pretaVivos">0</span>
-                        <span>·</span>
-                        <span class="eliminados" id="pretaEliminados">0</span>
-                        <span>·</span>
-                        <span class="total-num" id="pretaTotal">0</span>
-                    </div>
-                </div>
-                <div class="stat-card amarela">
-                    <div class="stat-card-titulo">♦️ Amarela</div>
-                    <div class="stat-card-numeros">
-                        <span class="vivos" id="amarelaVivos">0</span>
-                        <span>·</span>
-                        <span class="eliminados" id="amarelaEliminados">0</span>
-                        <span>·</span>
-                        <span class="total-num" id="amarelaTotal">0</span>
-                    </div>
-                </div>
-                <div class="stat-card total">
-                    <div class="stat-card-titulo">🃏 Total</div>
-                    <div class="stat-card-numeros">
-                        <span class="vivos" id="totalVivos">0</span>
-                        <span>·</span>
-                        <span class="eliminados" id="totalEliminados">0</span>
-                        <span>·</span>
-                        <span class="total-num" id="totalGeralJogadores">0</span>
-                    </div>
-                </div>
+            <div class="stats-cards">
+                <div class="stat-card preta"><div class="stat-card-titulo">♠️ Preta</div><div class="stat-card-numeros"><span class="vivos" id="pretaVivos">0</span><span>·</span><span class="eliminados" id="pretaEliminados">0</span><span>·</span><span class="total-num" id="pretaTotal">0</span></div></div>
+                <div class="stat-card amarela"><div class="stat-card-titulo">♦️ Amarela</div><div class="stat-card-numeros"><span class="vivos" id="amarelaVivos">0</span><span>·</span><span class="eliminados" id="amarelaEliminados">0</span><span>·</span><span class="total-num" id="amarelaTotal">0</span></div></div>
+                <div class="stat-card total"><div class="stat-card-titulo">🃏 Total</div><div class="stat-card-numeros"><span class="vivos" id="totalVivos">0</span><span>·</span><span class="eliminados" id="totalEliminados">0</span><span>·</span><span class="total-num" id="totalGeralJogadores">0</span></div></div>
             </div>
-
-            <div class="mesa-indicator" id="mesaIndicator">
-                <div class="mesa-indicator-text" id="mesaIndicatorText">♠️ Mesa Preta ♠️</div>
-            </div>
+            <div class="mesa-indicator" id="mesaIndicator"><div class="mesa-indicator-text" id="mesaIndicatorText">♠️ Mesa Preta ♠️</div></div>
         </div>
-
-        <div class="jogadores-lados">
-            <div class="lado-esquerdo">
-                <div class="jogadores-grid" id="jogadoresGridEsquerda"></div>
-            </div>
-        </div>
+        <div class="jogadores-lados"><div class="lado-esquerdo"><div class="jogadores-grid" id="jogadoresGridEsquerda"></div></div></div>
     </div>
 
-    <!-- ==================== TELA MESA FINAL ==================== -->
+    <!-- TELA MESA FINAL -->
     <div class="mesa-final-app hidden" id="mesaFinalApp">
         <div class="app-header">
             <div class="logo-top">
@@ -1352,54 +499,29 @@
                 <div class="mesa-indicator-text" id="mesaFinalIndicatorText">🃏 Mesa Final</div>
             </div>
         </div>
-        <div class="jogadores-lados">
-            <div class="lado-esquerdo">
-                <div class="jogadores-grid" id="jogadoresMesaFinalGrid"></div>
-            </div>
-        </div>
+        <div class="jogadores-lados"><div class="lado-esquerdo"><div class="jogadores-grid" id="jogadoresMesaFinalGrid"></div></div></div>
     </div>
 
-    <!-- ==================== MODAIS SECUNDÁRIOS ==================== -->
+    <!-- MODAIS SECUNDÁRIOS -->
     <div class="modal" id="modalCorrigir">
         <div class="modal-content">
             <h3>🔧 Corrigir Valores</h3>
             <p id="corrigirJogadorNome"></p>
             <div class="form-group"><label>Rebuys</label><input type="number" id="corrigirRebuys" min="0" value="0"></div>
             <div class="form-group"><label><input type="checkbox" id="corrigirAddon" style="width:auto;"> Addon</label></div>
-            <div class="modal-buttons">
-                <button class="btn btn-danger" id="btnCancelarCorrigir">Cancelar</button>
-                <button class="btn btn-success" id="btnSalvarCorrigir">Salvar</button>
-            </div>
+            <div class="modal-buttons"><button class="btn btn-danger" id="btnCancelarCorrigir">Cancelar</button><button class="btn btn-success" id="btnSalvarCorrigir">Salvar</button></div>
         </div>
     </div>
-
-    <div class="modal" id="modalEliminarMesaFinal">
-        <div class="modal-content">
-            <h3>⚠️ Eliminar (Mesa Final)</h3>
-            <p id="eliminarMFJogadorNome"></p>
-            <div class="form-group"><label>KO's que o jogador fez</label><input type="number" id="quantidadeKOsMF" min="0" value="0"></div>
-            <div class="form-group"><label>💰 Premiação (R$)</label><input type="number" id="premioMF" min="0" step="0.01" placeholder="Opcional"></div>
-            <div class="modal-buttons">
-                <button class="btn btn-danger" id="btnCancelarEliminarMF">Cancelar</button>
-                <button class="btn btn-warning" id="btnConfirmarEliminarMF">Confirmar</button>
-            </div>
-        </div>
-    </div>
-
     <div class="modal" id="modalSenhaApagar">
         <div class="modal-content">
             <h3>🔐 Senha Necessária</h3>
             <p>Digite a senha para apagar todos os dados:</p>
             <div class="form-group"><label>Senha</label><input type="password" id="senhaApagarInput" placeholder="Digite a senha"></div>
-            <div class="modal-buttons">
-                <button class="btn btn-danger" id="btnCancelarSenhaApagar">Cancelar</button>
-                <button class="btn btn-success" id="btnConfirmarSenhaApagar">Confirmar</button>
-            </div>
+            <div class="modal-buttons"><button class="btn btn-danger" id="btnCancelarSenhaApagar">Cancelar</button><button class="btn btn-success" id="btnConfirmarSenhaApagar">Confirmar</button></div>
         </div>
     </div>
 
     <script>
-        /* ===== SERVICE WORKER ===== */
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/service-worker.js')
@@ -1408,7 +530,6 @@
             });
         }
 
-        /* ===== FIREBASE ===== */
         const firebaseConfig = {
             apiKey: "AIzaSyD_XXjcjJYM73wLTTzpDgzKCOZnztcJhjE",
             authDomain: "poker-de-quinta.firebaseapp.com",
@@ -1422,13 +543,10 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        /* ===== CONSTANTES ===== */
         const VALOR_BUYIN = 100;
         const VALOR_REBUY = 30;
         const VALOR_ADDON = 50;
         const ADDON_GRATIS = ['Gaspar', 'Matheus', 'Ricardo Linhares', 'Diego'];
-
-        /* ===== TEMPORADA 2027 — datas oficiais ===== */
         const TEMPORADA_ATUAL = 2027;
         const TEMPORADA_ANTERIOR = 2026;
         const DATAS_ETAPAS_2027 = {
@@ -1437,7 +555,6 @@
             9: '30/09/2027', 10: '14/10/2027', 11: '28/10/2027', 12: '25/11/2027', 13: '09/12/2027'
         };
         const TOTAL_ETAPAS_TEMPORADA = 13;
-
         const PONTOS_POSICAO = {
             1: 27, 2: 25, 3: 23, 4: 21, 5: 19, 6: 17, 7: 15, 8: 13,
             9: 11, 10: 9, 11: 7, 12: 6, 13: 5, 14: 5, 15: 5, 16: 5,
@@ -1445,70 +562,42 @@
         };
         const getPontosPosicao = p => PONTOS_POSICAO[p] || 5;
 
-        /* ===== ESTADO GLOBAL ===== */
         let mesaAtual = 'preta';
         let config = { etapa: 1, temporada: TEMPORADA_ATUAL };
         let mesasData = { preta: [], amarela: [] };
         let classificacaoData = [];
         let historicoEtapas = [];
-        let rankingGeral = {}; // { jogador: { total: number, etapas: { "1": pts, "2": pts, ... } } }
-        let layoutImportado = { preta: [], amarela: [] };
+        let rankingGeral = {};
         let arquivoSelecionado = null;
         let jogadorCorrigindo = null;
-        let jogadorEliminando = null;
         let mesaFinalAtiva = false;
         let torneioFinalizado = false;
-        let jogadorEliminandoMF = null;
         let melhorMaoAtual = null;
         let audioContext = null;
         let fotosJogadores = {};
         let totalJogadoresIniciais = 0;
-        let filaPosicoesBloqueada = false;
         let processandoFinalizacao = false;
         let jogadorTransferido = {};
         let rakeValor = 0;
         let vozMasculinaPadrao = null;
         let jogadorEditandoPontos = null;
+        let configCarregado = false;
 
         const posicoesRef = db.ref('controlePosicoes');
-        const rankingGeralRef = db.ref('rankingGeral');
 
         const chavesPix = {
-            'Amarildo': { chave: '41987779470', tipo: 'Telefone' },
-            'Boy': { chave: '41998294734', tipo: 'Telefone' },
-            'Buiu': { chave: '41996284926', tipo: 'Telefone' },
-            'Cleversson': { chave: '05470771903', tipo: 'CPF/CNPJ' },
-            'Denir': { chave: '41999656538', tipo: 'Telefone' },
-            'Diego': { chave: '05274037925', tipo: 'CPF/CNPJ' },
-            'Dos Anjos': { chave: '99899604968', tipo: 'CPF/CNPJ' },
-            'Gaspar': { chave: '04269573937', tipo: 'CPF/CNPJ' },
-            'Gera': { chave: '41984552228', tipo: 'Telefone' },
-            'Guti': { chave: '07104339990', tipo: 'CPF/CNPJ' },
-            'Gregory': { chave: '07955703928', tipo: 'CPF/CNPJ' },
-            'Izidio': { chave: '01916007929', tipo: 'CPF/CNPJ' },
-            'Jean': { chave: '07104345965', tipo: 'CPF/CNPJ' },
-            'Jean Rebuy': { chave: '02784209903', tipo: 'CPF/CNPJ' },
-            'Kastelo': null,
-            'Loreto': { chave: '30295467053', tipo: 'CPF/CNPJ' },
-            'Marcelo': { chave: '65183835934', tipo: 'CPF/CNPJ' },
-            'Matheus': { chave: '06946581970', tipo: 'CPF/CNPJ' },
-            'Matheus Cunha': { chave: '41998046898', tipo: 'Telefone' },
-            'Maykon': { chave: '41997643171', tipo: 'Telefone' },
-            'Neto': { chave: 'r.cruzneto91@gmail.com', tipo: 'E-mail' },
-            'Rafael': { chave: '41992222978', tipo: 'Telefone' },
-            'Rafael Rosa': { chave: '04380905942', tipo: 'CPF/CNPJ' },
-            'Ricardo Amarante': { chave: '08062627969', tipo: 'CPF/CNPJ' },
-            'Ricardo Linhares': { chave: '35522518987', tipo: 'CPF/CNPJ' },
-            'Ricardo Matoso': { chave: '05315830900', tipo: 'CPF/CNPJ' },
-            'Roberto': { chave: '67127258953', tipo: 'CPF/CNPJ' },
-            'Robson': { chave: '03490078969', tipo: 'CPF/CNPJ' },
-            'Sergio': { chave: '41988646110', tipo: 'Telefone' },
-            'Solano': { chave: 'solanogomes2020@gmail.com', tipo: 'E-mail' },
-            'Deko': { chave: 'delciopereda@gmail.com', tipo: 'E-mail' },
-            'Daniel': { chave: '05550943913', tipo: 'CPF/CNPJ' },
-            'Tonimar': { chave: '03714754903', tipo: 'CPF/CNPJ' },
-            'Tigre': null,
-            'Van Van': { chave: '41999677977', tipo: 'Telefone' }
+            'Amarildo': { chave: '41987779470' }, 'Boy': { chave: '41998294734' }, 'Buiu': { chave: '41996284926' },
+            'Cleversson': { chave: '05470771903' }, 'Denir': { chave: '41999656538' }, 'Diego': { chave: '05274037925' },
+            'Dos Anjos': { chave: '99899604968' }, 'Gaspar': { chave: '04269573937' }, 'Gera': { chave: '41984552228' },
+            'Guti': { chave: '07104339990' }, 'Gregory': { chave: '07955703928' }, 'Izidio': { chave: '01916007929' },
+            'Jean': { chave: '07104345965' }, 'Jean Rebuy': { chave: '02784209903' }, 'Kastelo': null,
+            'Loreto': { chave: '30295467053' }, 'Marcelo': { chave: '65183835934' }, 'Matheus': { chave: '06946581970' },
+            'Matheus Cunha': { chave: '41998046898' }, 'Maykon': { chave: '41997643171' }, 'Neto': { chave: 'r.cruzneto91@gmail.com' },
+            'Rafael': { chave: '41992222978' }, 'Rafael Rosa': { chave: '04380905942' }, 'Ricardo Amarante': { chave: '08062627969' },
+            'Ricardo Linhares': { chave: '35522518987' }, 'Ricardo Matoso': { chave: '05315830900' }, 'Roberto': { chave: '67127258953' },
+            'Robson': { chave: '03490078969' }, 'Sergio': { chave: '41988646110' }, 'Solano': { chave: 'solanogomes2020@gmail.com' },
+            'Deko': { chave: 'delciopereda@gmail.com' }, 'Daniel': { chave: '05550943913' }, 'Tonimar': { chave: '03714754903' },
+            'Tigre': null, 'Van Van': { chave: '41999677977' }
         };
 
         /* ===== UTILITÁRIOS ===== */
@@ -1527,14 +616,11 @@
                 navigator.clipboard.writeText(p.chave)
                     .then(() => mostrarToast(`✅ PIX de ${nome} copiado!`))
                     .catch(() => mostrarToast(`Chave: ${p.chave}`));
-            } else {
-                mostrarToast(`⚠️ Sem PIX cadastrado para ${nome}`);
-            }
+            } else mostrarToast(`⚠️ Sem PIX cadastrado para ${nome}`);
         }
 
         function getFotoJogador(nome) {
-            return fotosJogadores[nome] ||
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(nome)}&background=2a4531&color=f5d472&size=60&font-size=0.4`;
+            return fotosJogadores[nome] || `https://ui-avatars.com/api/?name=${encodeURIComponent(nome)}&background=2a4531&color=f5d472&size=60&font-size=0.4`;
         }
 
         function isAddonGratis(nome) { return melhorMaoAtual === nome; }
@@ -1544,79 +630,44 @@
             return '1';
         }
 
-        async function getProximaPosicao() {
-            return new Promise((resolve, reject) => {
-                posicoesRef.transaction(cur => {
-                    if (cur === null || cur.ultimaPosicao === undefined) return { ultimaPosicao: totalJogadoresIniciais };
-                    return { ultimaPosicao: cur.ultimaPosicao - 1 };
-                }, (err, committed, snap) => {
-                    if (err) reject(err);
-                    else if (committed) resolve(snap.val().ultimaPosicao + 1);
-                    else reject(new Error('Transação não commitada'));
-                });
-            });
-        }
-
         /* ===== ÁUDIO ===== */
         async function initAudio() {
             if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
             if (audioContext.state === 'suspended') await audioContext.resume();
         }
-
         async function tocarSomCaixaRegistradora() {
             await initAudio();
             const now = audioContext.currentTime;
-            const master = audioContext.createGain();
-            master.gain.value = 0.5;
-            master.connect(audioContext.destination);
+            const master = audioContext.createGain(); master.gain.value = 0.5; master.connect(audioContext.destination);
             [880, 1046.5].forEach((f, i) => {
                 const o = audioContext.createOscillator(), g = audioContext.createGain();
-                o.connect(g); g.connect(master);
-                o.frequency.value = f; o.type = 'sine';
-                g.gain.value = 0.35;
-                o.start(now + i * 0.1);
-                g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.3);
-                o.stop(now + i * 0.1 + 0.3);
+                o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35;
+                o.start(now + i * 0.1); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.3); o.stop(now + i * 0.1 + 0.3);
             });
             setTimeout(() => master.disconnect(), 800);
         }
-
         async function tocarSomCaixaRegistradoraDupla() {
             await initAudio();
             const now = audioContext.currentTime;
-            const master = audioContext.createGain();
-            master.gain.value = 0.55;
-            master.connect(audioContext.destination);
+            const master = audioContext.createGain(); master.gain.value = 0.55; master.connect(audioContext.destination);
             [660, 880, 1046.5, 1318.51].forEach((f, i) => {
                 const o = audioContext.createOscillator(), g = audioContext.createGain();
-                o.connect(g); g.connect(master);
-                o.frequency.value = f; o.type = 'sine';
-                g.gain.value = 0.4;
-                o.start(now + i * 0.12);
-                g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.25);
-                o.stop(now + i * 0.12 + 0.25);
+                o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.4;
+                o.start(now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.25); o.stop(now + i * 0.12 + 0.25);
             });
             setTimeout(() => master.disconnect(), 1000);
         }
-
         async function tocarSomAddon() {
             await initAudio();
             const now = audioContext.currentTime;
-            const master = audioContext.createGain();
-            master.gain.value = 0.5;
-            master.connect(audioContext.destination);
+            const master = audioContext.createGain(); master.gain.value = 0.5; master.connect(audioContext.destination);
             [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
                 const o = audioContext.createOscillator(), g = audioContext.createGain();
-                o.connect(g); g.connect(master);
-                o.frequency.value = f; o.type = 'sine';
-                g.gain.value = 0.35;
-                o.start(now + i * 0.12);
-                g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.3);
-                o.stop(now + i * 0.12 + 0.3);
+                o.connect(g); g.connect(master); o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35;
+                o.start(now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.3); o.stop(now + i * 0.12 + 0.3);
             });
             setTimeout(() => master.disconnect(), 900);
         }
-
         function falar(texto) {
             return new Promise(resolve => {
                 if (!window.speechSynthesis) return resolve();
@@ -1628,7 +679,6 @@
                 setTimeout(() => window.speechSynthesis.speak(u), 50);
             });
         }
-
         async function inicializarVozMasculina() {
             return new Promise(resolve => {
                 if (!window.speechSynthesis) return resolve(null);
@@ -1638,26 +688,14 @@
                     const masc = ['male','masculino','daniel','google','brasil','brazil'];
                     const v = voices.find(v => v.lang.includes('pt') && masc.some(t => v.name.toLowerCase().includes(t)) && !fem.some(t => v.name.toLowerCase().includes(t)))
                         || voices.find(v => v.lang.includes('pt-BR') && !fem.some(t => v.name.toLowerCase().includes(t)))
-                        || voices.find(v => v.lang.includes('pt-BR'))
-                        || voices.find(v => v.lang.includes('pt'));
+                        || voices.find(v => v.lang.includes('pt-BR')) || voices.find(v => v.lang.includes('pt'));
                     resolve(v || null);
                 };
                 if (window.speechSynthesis.getVoices().length > 0) load();
                 else window.speechSynthesis.onvoiceschanged = load;
             });
         }
-
-        async function tocarSomEliminacaoVoz(nome, pos) {
-            setTimeout(() => falar(`${nome} foi eliminado! Posição ${pos}.`), 100);
-        }
-
-        function tocarSomCashout(tipo, nome, pos) {
-            if (tipo === 'rebuy') tocarSomCaixaRegistradora();
-            else if (tipo === 'rebuyDuplo') tocarSomCaixaRegistradoraDupla();
-            else if (tipo === 'addon') tocarSomAddon();
-            else if (tipo === 'eliminacao') tocarSomEliminacaoVoz(nome, pos);
-        }
-
+        async function tocarSomEliminacaoVoz(nome, pos) { setTimeout(() => falar(`${nome} foi eliminado! Posição ${pos}.`), 100); }
         function tocarAlertaMesaFinal() {
             if (!audioContext) return;
             initAudio();
@@ -1665,8 +703,7 @@
                 [880, 440, 880, 440, 880].forEach((f, i) => setTimeout(() => {
                     const o = audioContext.createOscillator(), g = audioContext.createGain();
                     o.connect(g); g.connect(audioContext.destination);
-                    o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35;
-                    o.start();
+                    o.frequency.value = f; o.type = 'sine'; g.gain.value = 0.35; o.start();
                     g.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.3);
                     setTimeout(() => o.stop(), 300);
                 }, i * 200));
@@ -1674,32 +711,21 @@
             if (navigator.vibrate) navigator.vibrate([300, 200, 300, 200, 500]);
         }
 
-        /* ===== ARQUIVAMENTO DE TEMPORADA ===== */
+        /* ===== ARQUIVAMENTO ===== */
         async function arquivarTemporadaAntiga() {
             try {
                 const cfgSnap = await db.ref('config').get();
                 const cfg = cfgSnap.exists() ? cfgSnap.val() : {};
                 const temporadaAtual = cfg.temporada || TEMPORADA_ANTERIOR;
-
                 if (temporadaAtual >= TEMPORADA_ATUAL) return;
-
                 const jaArquivado = await db.ref(`arquivoTemporadas/${TEMPORADA_ANTERIOR}`).get();
-                if (jaArquivado.exists()) {
-                    console.log(`ℹ️ Temporada ${TEMPORADA_ANTERIOR} já arquivada.`);
-                    return;
-                }
-
+                if (jaArquivado.exists()) return;
                 const [hist, mesas, classif, melhorMao, rake] = await Promise.all([
-                    db.ref('historicoEtapas').get(),
-                    db.ref('mesas').get(),
-                    db.ref('classificacao').get(),
-                    db.ref('melhorMao').get(),
-                    db.ref('rakeValor').get()
+                    db.ref('historicoEtapas').get(), db.ref('mesas').get(),
+                    db.ref('classificacao').get(), db.ref('melhorMao').get(), db.ref('rakeValor').get()
                 ]);
-
                 const arquivo = {
-                    temporada: TEMPORADA_ANTERIOR,
-                    encerradaEm: new Date().toISOString(),
+                    temporada: TEMPORADA_ANTERIOR, encerradaEm: new Date().toISOString(),
                     etapaInterrompidaEm: cfg.etapa || 1,
                     historicoEtapas: hist.exists() ? hist.val() : [],
                     mesasSnapshot: mesas.exists() ? mesas.val() : { preta: [], amarela: [] },
@@ -1707,9 +733,7 @@
                     melhorMao: melhorMao.exists() ? melhorMao.val() : null,
                     rakeValor: rake.exists() ? Number(rake.val()) || 0 : 0
                 };
-
                 await db.ref(`arquivoTemporadas/${TEMPORADA_ANTERIOR}`).set(arquivo);
-
                 await db.ref('historicoEtapas').set([]);
                 await db.ref('mesas').set({ preta: [], amarela: [] });
                 await db.ref('classificacao').set([]);
@@ -1719,82 +743,57 @@
                 await posicoesRef.set({ ultimaPosicao: 0 });
                 await db.ref('rakeValor').set(0);
                 await db.ref('rankingGeral').set({});
-                await db.ref('config').set({ etapa: 1, temporada: TEMPORADA_ATUAL });
-
+                await db.ref('config').set({ etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 });
                 mostrarToast(`📦 Temporada ${TEMPORADA_ANTERIOR} arquivada. Iniciando ${TEMPORADA_ATUAL}!`);
-            } catch (err) {
-                console.error('Erro ao arquivar temporada:', err);
-            }
+            } catch (err) { console.error('Erro ao arquivar:', err); }
         }
 
         async function renderizarArquivoTemporadas() {
             const box = document.getElementById('arquivoTemporadasList');
             if (!box) return;
-
             try {
                 const snap = await db.ref('arquivoTemporadas').get();
-                if (!snap.exists()) {
-                    box.innerHTML = '<p style="color:var(--text-secondary);font-size:.85rem;">Nenhuma temporada arquivada.</p>';
-                    return;
-                }
-
+                if (!snap.exists()) { box.innerHTML = '<p style="color:var(--text-secondary);font-size:.85rem;">Nenhuma temporada arquivada.</p>'; return; }
                 const arquivos = snap.val();
                 box.innerHTML = Object.entries(arquivos).map(([ano, dados]) => {
                     const etapas = (dados.historicoEtapas || []).length;
-                    const totalJogadores = (dados.mesasSnapshot?.preta || []).length
-                                         + (dados.mesasSnapshot?.amarela || []).length;
-                    const dataEnc = dados.encerradaEm
-                        ? new Date(dados.encerradaEm).toLocaleDateString('pt-BR')
-                        : '—';
-
+                    const dataEnc = dados.encerradaEm ? new Date(dados.encerradaEm).toLocaleDateString('pt-BR') : '—';
                     const rows = (dados.historicoEtapas || []).map(e => {
                         const campeao = (e.classificacao || []).find(c => c.posicao === 1);
-                        return `<tr>
-                            <td>${e.etapaNumero}ª</td>
-                            <td>${e.data ? new Date(e.data).toLocaleDateString('pt-BR') : '—'}</td>
-                            <td>${campeao ? campeao.nome : '—'}</td>
-                            <td>${(e.classificacao || []).length}</td>
-                        </tr>`;
+                        return `<tr><td>${e.etapaNumero}ª</td><td>${e.data ? new Date(e.data).toLocaleDateString('pt-BR') : '—'}</td><td>${campeao ? campeao.nome : '—'}</td><td>${(e.classificacao || []).length}</td></tr>`;
                     }).join('');
-
                     return `<div class="etapa-card">
                         <div class="etapa-header" onclick="this.nextElementSibling.classList.toggle('show')">
-                            <div>
-                                <strong>🏆 Temporada ${ano}</strong>
-                                <div class="etapa-data">${etapas} etapa(s) · ${totalJogadores} jogador(es) · encerrada em ${dataEnc}</div>
-                            </div>
+                            <div><strong>🏆 Temporada ${ano}</strong><div class="etapa-data">${etapas} etapa(s) · encerrada em ${dataEnc}</div></div>
                         </div>
-                        <div class="etapa-classificacao">
-                            <table class="etapa-table">
-                                <thead><tr><th>Etapa</th><th>Data</th><th>Campeão</th><th>Classificados</th></tr></thead>
-                                <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);">Sem etapas registradas</td></tr>'}</tbody>
-                            </table>
-                        </div>
+                        <div class="etapa-classificacao"><table class="etapa-table"><thead><tr><th>Etapa</th><th>Data</th><th>Campeão</th><th>Classificados</th></tr></thead><tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);">Sem etapas</td></tr>'}</tbody></table></div>
                     </div>`;
                 }).join('');
-            } catch (err) {
-                console.error('Erro ao carregar arquivo de temporadas:', err);
-            }
+            } catch (err) { console.error('Erro ao carregar arquivo:', err); }
         }
 
         /* ===== RANKING GERAL ===== */
-        function incorporarEtapaAoRanking(etapa) {
-            if (!etapa || !etapa.classificacao) return;
-            etapa.classificacao.forEach(item => {
-                const nome = item.nome;
-                if (!rankingGeral[nome]) rankingGeral[nome] = { total: 0, etapas: {} };
-                const pts = item.pontosTotal || 0;
-                rankingGeral[nome].etapas[etapa.etapaNumero] = pts;
+        async function adicionarJogadoresAoRanking(nomes) {
+            if (!nomes || nomes.length === 0) return;
+            await db.ref('rankingGeral').transaction(current => {
+                const r = current || {};
+                nomes.forEach(nome => { if (!r[nome]) r[nome] = { total: 0, etapas: {} }; });
+                return r;
             });
-            recalcularTotaisRanking();
-            rankingGeralRef.set(rankingGeral);
         }
 
-        function recalcularTotaisRanking() {
-            Object.keys(rankingGeral).forEach(nome => {
-                const etapas = rankingGeral[nome].etapas || {};
-                const total = Object.values(etapas).reduce((s, v) => s + (Number(v) || 0), 0);
-                rankingGeral[nome].total = total;
+        async function incorporarEtapaAoRanking(etapa) {
+            if (!etapa || !etapa.classificacao) return;
+            await db.ref('rankingGeral').transaction(current => {
+                const r = current || {};
+                etapa.classificacao.forEach(item => {
+                    if (!r[item.nome]) r[item.nome] = { total: 0, etapas: {} };
+                    r[item.nome].etapas[etapa.etapaNumero] = item.pontosTotal || 0;
+                });
+                Object.keys(r).forEach(nome => {
+                    r[nome].total = Object.values(r[nome].etapas || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+                });
+                return r;
             });
         }
 
@@ -1803,36 +802,31 @@
             const tbody = document.getElementById('rankingGeralBody');
             if (!thead || !tbody) return;
 
-            const jogadores = Object.keys(rankingGeral);
+            const todosNomes = new Set();
+            (mesasData.preta || []).forEach(j => todosNomes.add(j.nome));
+            (mesasData.amarela || []).forEach(j => todosNomes.add(j.nome));
+            Object.keys(rankingGeral).forEach(n => todosNomes.add(n));
+
+            const jogadores = Array.from(todosNomes);
             if (jogadores.length === 0) {
                 thead.innerHTML = '<tr><th>POS</th><th>JOGADOR</th><th>PONTOS</th></tr>';
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-secondary);">Nenhum ponto registrado ainda.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-secondary);">Nenhum jogador registrado ainda.</td></tr>';
                 return;
             }
 
-            // Descobrir quais etapas já têm pontos
             const etapasComPontos = new Set();
-            jogadores.forEach(nome => {
-                Object.keys(rankingGeral[nome].etapas || {}).forEach(e => etapasComPontos.add(e));
-            });
+            Object.values(rankingGeral).forEach(d => Object.keys(d.etapas || {}).forEach(e => etapasComPontos.add(e)));
             const etapasOrdenadas = Array.from(etapasComPontos).sort((a, b) => Number(a) - Number(b));
 
-            // Ordenar jogadores por total decrescente
-            const listaOrdenada = jogadores
-                .map(nome => ({
-                    nome,
-                    total: rankingGeral[nome].total || 0,
-                    etapas: rankingGeral[nome].etapas || {}
-                }))
-                .sort((a, b) => b.total - a.total);
+            const listaOrdenada = jogadores.map(nome => {
+                const d = rankingGeral[nome];
+                return { nome, total: d?.total || 0, etapas: d?.etapas || {} };
+            }).sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
 
             const lider = listaOrdenada[0]?.total || 0;
 
             thead.innerHTML = `<tr>
-                <th>POS</th>
-                <th>JOGADOR</th>
-                <th>PONTOS</th>
-                <th>DIF. LÍDER</th>
+                <th>POS</th><th>JOGADOR</th><th>PONTOS</th><th>DIF. LÍDER</th>
                 ${etapasOrdenadas.map(e => `<th>${e}ª</th>`).join('')}
                 <th>✏️</th>
             </tr>`;
@@ -1843,10 +837,7 @@
                 const classePos = pos === 1 ? 'pos-1' : pos === 2 ? 'pos-2' : pos === 3 ? 'pos-3' : '';
                 return `<tr class="${classePos}">
                     <td><strong>${pos}º</strong></td>
-                    <td class="classificacao-nome">
-                        <img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">
-                        ${j.nome}
-                    </td>
+                    <td class="classificacao-nome"><img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">${j.nome}</td>
                     <td><strong style="color:var(--gold);">${j.total}</strong></td>
                     <td>${dif === 0 ? '—' : '-' + dif}</td>
                     ${etapasOrdenadas.map(e => `<td>${j.etapas[e] ?? '—'}</td>`).join('')}
@@ -1859,14 +850,11 @@
             jogadorEditandoPontos = nome;
             const dados = rankingGeral[nome] || { etapas: {} };
             document.getElementById('editarPontosJogador').textContent = nome;
-
             const container = document.getElementById('editarPontosEtapas');
             const etapasComPontos = new Set();
             Object.keys(dados.etapas || {}).forEach(e => etapasComPontos.add(e));
-            // Adicionar todas as etapas até a atual para permitir lançar pontos em etapas ainda sem registro
             for (let i = 1; i <= (config.etapa || 1); i++) etapasComPontos.add(String(i));
             const etapasOrdenadas = Array.from(etapasComPontos).sort((a, b) => Number(a) - Number(b));
-
             container.innerHTML = etapasOrdenadas.map(e => {
                 const valor = dados.etapas[e] ?? 0;
                 return `<div class="form-group" style="display:flex;align-items:center;gap:10px;">
@@ -1874,7 +862,6 @@
                     <input type="number" class="input-pontos-etapa" data-etapa="${e}" value="${valor}" min="0" style="text-align:center;">
                 </div>`;
             }).join('');
-
             document.getElementById('modalEditarPontos').classList.add('active');
         }
 
@@ -1882,46 +869,34 @@
             if (!jogadorEditandoPontos) return;
             const inputs = document.querySelectorAll('.input-pontos-etapa');
             const novo = {};
-            inputs.forEach(inp => {
-                const etapa = inp.dataset.etapa;
-                const val = parseInt(inp.value) || 0;
-                novo[etapa] = val;
+            inputs.forEach(inp => { novo[inp.dataset.etapa] = parseInt(inp.value) || 0; });
+            const nome = jogadorEditandoPontos;
+            await db.ref('rankingGeral').transaction(current => {
+                const r = current || {};
+                if (!r[nome]) r[nome] = { total: 0, etapas: {} };
+                r[nome].etapas = novo;
+                r[nome].total = Object.values(novo).reduce((s, v) => s + (Number(v) || 0), 0);
+                return r;
             });
-
-            if (!rankingGeral[jogadorEditandoPontos]) rankingGeral[jogadorEditandoPontos] = { total: 0, etapas: {} };
-            rankingGeral[jogadorEditandoPontos].etapas = novo;
-            recalcularTotaisRanking();
-            await rankingGeralRef.set(rankingGeral);
-
             document.getElementById('modalEditarPontos').classList.remove('active');
-            renderizarRankingGeral();
-            mostrarToast(`✅ Pontos de ${jogadorEditandoPontos} atualizados e ranking recalculado.`);
+            mostrarToast(`✅ Pontos de ${nome} atualizados e ranking recalculado.`);
         }
 
         /* ===== POPUPS ===== */
-        function fecharPopups() {
-            document.querySelectorAll('.popup-confirmacao').forEach(p => p.remove());
-        }
+        function fecharPopups() { document.querySelectorAll('.popup-confirmacao').forEach(p => p.remove()); }
 
         function mostrarPopupConfirmacao(titulo, nome, foto, onConfirm) {
             fecharPopups();
             const popup = document.createElement('div');
             popup.className = 'popup-confirmacao';
-            popup.innerHTML = `
-                <div class="popup-card">
-                    <div class="popup-header"><h3>${titulo}</h3></div>
-                    <div class="popup-body">
-                        <p>Confirmar para</p>
-                        <div class="jogador-info-popup">
-                            <img class="jogador-foto-popup" src="${foto}" onerror="this.style.display='none'">
-                            <div class="jogador-destaque">${nome}</div>
-                        </div>
-                    </div>
-                    <div class="popup-buttons">
-                        <button class="btn-popup-cancelar" id="pc">Cancelar</button>
-                        <button class="btn-popup-confirmar" id="pk">Confirmar</button>
-                    </div>
-                </div>`;
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header"><h3>${titulo}</h3></div>
+                <div class="popup-body">
+                    <p>Confirmar para</p>
+                    <div class="jogador-info-popup"><img class="jogador-foto-popup" src="${foto}" onerror="this.style.display='none'"><div class="jogador-destaque">${nome}</div></div>
+                </div>
+                <div class="popup-buttons"><button class="btn-popup-cancelar" id="pc">Cancelar</button><button class="btn-popup-confirmar" id="pk">Confirmar</button></div>
+            </div>`;
             document.body.appendChild(popup);
             popup.querySelector('#pc').onclick = () => popup.remove();
             popup.querySelector('#pk').onclick = () => { popup.remove(); onConfirm(); };
@@ -1931,24 +906,14 @@
             fecharPopups();
             const popup = document.createElement('div');
             popup.className = 'popup-confirmacao';
-            popup.innerHTML = `
-                <div class="popup-card">
-                    <div class="popup-header"><h3>⚠️ Eliminar Jogador</h3></div>
-                    <div class="popup-body">
-                        <div class="jogador-info-popup">
-                            <img class="jogador-foto-popup" src="${foto}" onerror="this.style.display='none'">
-                            <div class="jogador-destaque">${nome}</div>
-                        </div>
-                        <div class="popup-input-group">
-                            <label>🥊 KO's que o jogador fez</label>
-                            <input type="number" id="pk" min="0" value="0" step="1">
-                        </div>
-                    </div>
-                    <div class="popup-buttons">
-                        <button class="btn-popup-cancelar" id="pc">Cancelar</button>
-                        <button class="btn-popup-confirmar" id="pconf">Confirmar</button>
-                    </div>
-                </div>`;
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header"><h3>⚠️ Eliminar Jogador</h3></div>
+                <div class="popup-body">
+                    <div class="jogador-info-popup"><img class="jogador-foto-popup" src="${foto}" onerror="this.style.display='none'"><div class="jogador-destaque">${nome}</div></div>
+                    <div class="popup-input-group"><label>🥊 KO's que o jogador fez</label><input type="number" id="pk" min="0" value="0" step="1"></div>
+                </div>
+                <div class="popup-buttons"><button class="btn-popup-cancelar" id="pc">Cancelar</button><button class="btn-popup-confirmar" id="pconf">Confirmar</button></div>
+            </div>`;
             document.body.appendChild(popup);
             popup.querySelector('#pc').onclick = () => popup.remove();
             popup.querySelector('#pconf').onclick = () => {
@@ -1961,28 +926,15 @@
             fecharPopups();
             const popup = document.createElement('div');
             popup.className = 'popup-confirmacao';
-            popup.innerHTML = `
-                <div class="popup-card">
-                    <div class="popup-header"><h3>⚠️ Eliminar (Mesa Final)</h3></div>
-                    <div class="popup-body">
-                        <div class="jogador-info-popup">
-                            <img class="jogador-foto-popup" src="${foto}" onerror="this.style.display='none'">
-                            <div class="jogador-destaque">${nome}</div>
-                        </div>
-                        <div class="popup-input-group">
-                            <label>🥊 KO's que o jogador fez</label>
-                            <input type="number" id="pk" min="0" value="0" step="1">
-                        </div>
-                        <div class="popup-input-group">
-                            <label>💰 Premiação (R$)</label>
-                            <input type="number" id="pp" min="0" step="0.01" placeholder="Opcional">
-                        </div>
-                    </div>
-                    <div class="popup-buttons">
-                        <button class="btn-popup-cancelar" id="pc">Cancelar</button>
-                        <button class="btn-popup-confirmar" id="pconf">Confirmar</button>
-                    </div>
-                </div>`;
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header"><h3>⚠️ Eliminar (Mesa Final)</h3></div>
+                <div class="popup-body">
+                    <div class="jogador-info-popup"><img class="jogador-foto-popup" src="${foto}" onerror="this.style.display='none'"><div class="jogador-destaque">${nome}</div></div>
+                    <div class="popup-input-group"><label>🥊 KO's que o jogador fez</label><input type="number" id="pk" min="0" value="0" step="1"></div>
+                    <div class="popup-input-group"><label>💰 Premiação (R$)</label><input type="number" id="pp" min="0" step="0.01" placeholder="Opcional"></div>
+                </div>
+                <div class="popup-buttons"><button class="btn-popup-cancelar" id="pc">Cancelar</button><button class="btn-popup-confirmar" id="pconf">Confirmar</button></div>
+            </div>`;
             document.body.appendChild(popup);
             popup.querySelector('#pc').onclick = () => popup.remove();
             popup.querySelector('#pconf').onclick = () => {
@@ -1997,27 +949,15 @@
             fecharPopups();
             const popup = document.createElement('div');
             popup.className = 'popup-confirmacao';
-            popup.innerHTML = `
-                <div class="popup-card" style="max-width:380px;">
-                    <div class="popup-header"><h3>🏆 Campeão da Etapa!</h3></div>
-                    <div class="popup-body">
-                        <div class="jogador-info-popup">
-                            <img class="jogador-foto-popup" src="${getFotoJogador(campeao.nome)}" onerror="this.style.display='none'">
-                            <div class="jogador-destaque">${campeao.nome}</div>
-                        </div>
-                        <div class="popup-input-group">
-                            <label>🥊 Total de KO's do campeão</label>
-                            <input type="number" id="pkc" min="0" value="0" step="1">
-                        </div>
-                        <div class="popup-input-group">
-                            <label>💰 Premiação do 1º lugar (R$)</label>
-                            <input type="number" id="ppc" min="0" step="0.01" placeholder="Opcional">
-                        </div>
-                    </div>
-                    <div class="popup-buttons">
-                        <button class="btn-popup-confirmar" id="pconf" style="width:100%;">🏆 Confirmar e Finalizar Etapa</button>
-                    </div>
-                </div>`;
+            popup.innerHTML = `<div class="popup-card" style="max-width:380px;">
+                <div class="popup-header"><h3>🏆 Campeão da Etapa!</h3></div>
+                <div class="popup-body">
+                    <div class="jogador-info-popup"><img class="jogador-foto-popup" src="${getFotoJogador(campeao.nome)}" onerror="this.style.display='none'"><div class="jogador-destaque">${campeao.nome}</div></div>
+                    <div class="popup-input-group"><label>🥊 Total de KO's do campeão</label><input type="number" id="pkc" min="0" value="0" step="1"></div>
+                    <div class="popup-input-group"><label>💰 Premiação do 1º lugar (R$)</label><input type="number" id="ppc" min="0" step="0.01" placeholder="Opcional"></div>
+                </div>
+                <div class="popup-buttons"><button class="btn-popup-confirmar" id="pconf" style="width:100%;">🏆 Confirmar e Finalizar Etapa</button></div>
+            </div>`;
             document.body.appendChild(popup);
             popup.querySelector('#pconf').onclick = async () => {
                 const kos = parseInt(popup.querySelector('#pkc').value) || 0;
@@ -2025,24 +965,33 @@
                 const premio = pv === '' ? 0 : parseFloat(pv) || 0;
                 popup.remove();
 
+                const totalJogadores = config.totalJogadoresEtapa || totalJogadoresIniciais;
                 const item = {
                     nome: campeao.nome,
                     mesa: mesasData.preta?.find(j => j.nome === campeao.nome) ? 'Preta' : 'Amarela',
-                    posicao: 1,
-                    pontosPosicao: getPontosPosicao(1),
-                    kos, pontosKOs: kos,
-                    pontosTotal: getPontosPosicao(1) + kos,
+                    posicao: 1, pontosPosicao: getPontosPosicao(1),
+                    kos, pontosKOs: kos, pontosTotal: getPontosPosicao(1) + kos,
                     dataEliminacao: new Date().toISOString(),
-                    etapa: config.etapa,
-                    premio
+                    etapa: config.etapa, premio
                 };
-                classificacaoData.push(item);
-                await db.ref('classificacao').set(classificacaoData);
 
-                [...(mesasData.preta || []), ...(mesasData.amarela || [])].forEach(j => {
-                    if (!j.eliminado) { j.eliminado = true; j.posicaoFinal = 1; }
+                await db.ref('classificacao').transaction(current => {
+                    const arr = current || [];
+                    if (arr.some(c => c.nome === campeao.nome && c.etapa === config.etapa && c.posicao === 1)) return arr;
+                    arr.push(item);
+                    return arr;
                 });
-                await db.ref('mesas').set(mesasData);
+
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    ['preta', 'amarela'].forEach(m => {
+                        (current[m] || []).forEach(j => {
+                            if (!j.eliminado) { j.eliminado = true; j.posicaoFinal = j.nome === campeao.nome ? 1 : (j.posicaoFinal || 0); }
+                        });
+                    });
+                    return current;
+                });
+
                 await db.ref('mesaFinalAtiva').set(false);
                 await db.ref('torneioFinalizado').set(true);
                 mesaFinalAtiva = false; torneioFinalizado = true;
@@ -2051,7 +1000,6 @@
                 if (premio > 0) msg += ` 💰 R$ ${premio.toFixed(2)}`;
                 mostrarToast(msg);
                 falar(`Temos um campeão! ${campeao.nome} vence a ${config.etapa}ª etapa!`);
-
                 finalizarETAPARegistrarProxima(false, true);
             };
         }
@@ -2061,12 +1009,8 @@
             const p = mesasData.preta || [], a = mesasData.amarela || [];
             const el = id => document.getElementById(id);
             const stats = {
-                pretaVivos: p.filter(j => !j.eliminado).length,
-                pretaEliminados: p.filter(j => j.eliminado).length,
-                pretaTotal: p.length,
-                amarelaVivos: a.filter(j => !j.eliminado).length,
-                amarelaEliminados: a.filter(j => j.eliminado).length,
-                amarelaTotal: a.length,
+                pretaVivos: p.filter(j => !j.eliminado).length, pretaEliminados: p.filter(j => j.eliminado).length, pretaTotal: p.length,
+                amarelaVivos: a.filter(j => !j.eliminado).length, amarelaEliminados: a.filter(j => j.eliminado).length, amarelaTotal: a.length,
                 totalVivos: [...p, ...a].filter(j => !j.eliminado).length,
                 totalEliminados: [...p, ...a].filter(j => j.eliminado).length,
                 totalGeralJogadores: p.length + a.length
@@ -2075,8 +1019,7 @@
         }
 
         function atualizarBotoesMesaFinal() {
-            const b1 = document.getElementById('btnIrMesaFinal');
-            const b2 = document.getElementById('btnMesaFinalTopo');
+            const b1 = document.getElementById('btnIrMesaFinal'), b2 = document.getElementById('btnMesaFinalTopo');
             const show = mesaFinalAtiva && !torneioFinalizado;
             if (b1) b1.style.display = show ? 'inline-block' : 'none';
             if (b2) b2.style.display = show ? 'block' : 'none';
@@ -2145,9 +1088,7 @@
                 const premio = j.premio && j.premio > 0 ? `R$ ${Number(j.premio).toFixed(2)}` : '-';
                 return `<tr class="${j.posicao===1?'top-1':j.posicao===2?'top-2':j.posicao===3?'top-3':''}">
                     <td><strong>${j.posicao}º</strong></td>
-                    <td class="classificacao-nome">
-                        <img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">${j.nome}
-                    </td>
+                    <td class="classificacao-nome"><img class="classificacao-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">${j.nome}</td>
                     <td>${j.pontosPosicao || 0}</td>
                     <td>${j.kos || 0}</td>
                     <td><strong style="color:var(--gold);">${pts}</strong></td>
@@ -2167,27 +1108,14 @@
             div.innerHTML = historicoEtapas.map((etapa, idx) => {
                 const data = etapa.data ? new Date(etapa.data).toLocaleDateString('pt-BR') : '—';
                 const rows = (etapa.classificacao || []).map(c => `
-                    <tr>
-                        <td>${c.posicao}º</td>
-                        <td>${c.nome}</td>
-                        <td>${c.pontosPosicao || 0}</td>
-                        <td>${c.kos || 0}</td>
-                        <td><strong style="color:var(--gold);">${c.pontosTotal || 0}</strong></td>
-                        <td>${c.premio ? 'R$ ' + Number(c.premio).toFixed(2) : '-'}</td>
-                    </tr>`).join('');
+                    <tr><td>${c.posicao}º</td><td>${c.nome}</td><td>${c.pontosPosicao || 0}</td><td>${c.kos || 0}</td><td><strong style="color:var(--gold);">${c.pontosTotal || 0}</strong></td><td>${c.premio ? 'R$ ' + Number(c.premio).toFixed(2) : '-'}</td></tr>`).join('');
                 return `<div class="etapa-card">
                     <div class="etapa-header" onclick="document.getElementById('etapaVerificar-${idx}').classList.toggle('show')">
-                        <div>
-                            <strong>${etapa.etapaNumero}ª Etapa</strong>
-                            <div class="etapa-data">${data} · ${etapa.totalClassificados || 0} classificados</div>
-                        </div>
+                        <div><strong>${etapa.etapaNumero}ª Etapa</strong><div class="etapa-data">${data} · ${etapa.totalClassificados || 0} classificados</div></div>
                         <button class="btn btn-danger" onclick="event.stopPropagation(); removerEtapaHistorico(${idx})" style="padding:6px 12px;font-size:.7rem;">🗑️</button>
                     </div>
                     <div class="etapa-classificacao" id="etapaVerificar-${idx}">
-                        <table class="etapa-table">
-                            <thead><tr><th>Pos.</th><th>Jogador</th><th>Pts Pos.</th><th>KO</th><th>Total</th><th>Prêmio</th></tr></thead>
-                            <tbody>${rows}</tbody>
-                        </table>
+                        <table class="etapa-table"><thead><tr><th>Pos.</th><th>Jogador</th><th>Pts Pos.</th><th>KO</th><th>Total</th><th>Prêmio</th></tr></thead><tbody>${rows}</tbody></table>
                     </div>
                 </div>`;
             }).join('');
@@ -2200,12 +1128,10 @@
             const vivos = jogadores.filter(j => !j.eliminado).sort((a, b) => (a.posicao || 999) - (b.posicao || 999));
             const eliminados = jogadores.filter(j => j.eliminado).sort((a, b) => (a.posicaoFinal || 999) - (b.posicaoFinal || 999));
             const lista = [...vivos, ...eliminados];
-
             if (lista.length === 0) {
                 grid.innerHTML = `<div class="empty-state"><h3>Mesa vazia</h3><p>Importe o layout ou inicie uma etapa.</p></div>`;
                 return;
             }
-
             grid.innerHTML = lista.map(j => {
                 const isMelhor = melhorMaoAtual === j.nome;
                 const badges = [];
@@ -2214,7 +1140,6 @@
                 if (j.premio) badges.push(`<span class="badge badge-premio">💰 R$ ${j.premio}</span>`);
                 if (j.eliminado) badges.push(`<span class="badge badge-eliminado">Eliminado ${j.posicaoFinal || ''}º</span>`);
                 if (jogadorTransferido[j.nome]) badges.push(`<span class="badge badge-transferido">🔄 Transferido</span>`);
-
                 const actions = j.eliminado ? '' : `
                     <button class="action-btn btn-rebuy" onclick="event.stopPropagation(); registrarRebuy('${j.nome}')">Rebuy</button>
                     <button class="action-btn btn-rebuy-duplo" onclick="event.stopPropagation(); registrarRebuyDuplo('${j.nome}')">Rebuy 2x</button>
@@ -2222,7 +1147,6 @@
                     <button class="action-btn btn-corrigir" onclick="event.stopPropagation(); abrirCorrigir('${j.nome}')">Corrigir</button>
                     <button class="action-btn btn-eliminar" onclick="event.stopPropagation(); confirmarEliminacaoPopup('${j.nome}')">Eliminar</button>
                     <button class="action-btn btn-transferir-mesa" onclick="event.stopPropagation(); transferirJogador('${j.nome}')">Transferir</button>`;
-
                 return `<div class="jogador-card ${isMelhor ? 'melhor-mao' : ''} ${j.eliminado ? 'eliminado' : ''}">
                     <div class="jogador-posicao-numero">${j.posicao || j.posicaoFinal || ''}</div>
                     <img class="jogador-foto" src="${getFotoJogador(j.nome)}" onerror="this.style.display='none'">
@@ -2235,38 +1159,53 @@
             }).join('');
         }
 
-        /* ===== AÇÕES ===== */
+        /* ===== TRANSAÇÕES ATÔMICAS ===== */
         async function registrarRebuy(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupConfirmacao('🔄 Registrar Rebuy', nome, getFotoJogador(nome), async () => {
-                const j = (mesasData.preta || []).find(x => x.nome === nome) || (mesasData.amarela || []).find(x => x.nome === nome);
-                if (!j) return;
-                j.rebuys = (j.rebuys || 0) + 1;
-                await db.ref('mesas').set(mesasData);
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === nome);
+                        if (i !== -1) { arr[i].rebuys = (arr[i].rebuys || 0) + 1; return current; }
+                    }
+                    return current;
+                });
                 tocarSomCaixaRegistradora();
-                mostrarToast(`🔄 Rebuy registrado para ${nome} (${j.rebuys}x)`);
+                mostrarToast(`🔄 Rebuy registrado para ${nome}`);
             });
         }
 
         async function registrarRebuyDuplo(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupConfirmacao('🔄🔄 Registrar Rebuy Duplo', nome, getFotoJogador(nome), async () => {
-                const j = (mesasData.preta || []).find(x => x.nome === nome) || (mesasData.amarela || []).find(x => x.nome === nome);
-                if (!j) return;
-                j.rebuys = (j.rebuys || 0) + 2;
-                await db.ref('mesas').set(mesasData);
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === nome);
+                        if (i !== -1) { arr[i].rebuys = (arr[i].rebuys || 0) + 2; return current; }
+                    }
+                    return current;
+                });
                 tocarSomCaixaRegistradoraDupla();
-                mostrarToast(`🔄🔄 Rebuy duplo para ${nome} (${j.rebuys}x)`);
+                mostrarToast(`🔄🔄 Rebuy duplo para ${nome}`);
             });
         }
 
         async function registrarAddon(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupConfirmacao('💎 Registrar Addon', nome, getFotoJogador(nome), async () => {
-                const j = (mesasData.preta || []).find(x => x.nome === nome) || (mesasData.amarela || []).find(x => x.nome === nome);
-                if (!j) return;
-                j.addon = true;
-                await db.ref('mesas').set(mesasData);
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === nome);
+                        if (i !== -1) { arr[i].addon = true; return current; }
+                    }
+                    return current;
+                });
                 tocarSomAddon();
                 const grat = isAddonGratis(nome) ? ' (GRÁTIS)' : '';
                 mostrarToast(`💎 Addon registrado para ${nome}${grat}`);
@@ -2286,69 +1225,97 @@
         function confirmarEliminacaoPopup(nome) {
             if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
             mostrarPopupEliminacao(nome, getFotoJogador(nome), async (kos) => {
-                await processarEliminacao(nome, kos);
+                await processarEliminacao(nome, kos, 0);
             });
         }
 
-        async function processarEliminacao(nome, kos) {
-            const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
-            const vivos = todos.filter(j => !j.eliminado);
-            const j = vivos.find(x => x.nome === nome);
-            if (!j) return;
-            const posicao = vivos.length;
-            const pts = getPontosPosicao(posicao);
-            const item = {
-                nome: j.nome,
-                mesa: mesasData.preta?.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela',
-                posicao,
-                pontosPosicao: pts,
-                kos, pontosKOs: kos,
-                pontosTotal: pts + kos,
-                dataEliminacao: new Date().toISOString(),
-                etapa: config.etapa,
-                premio: 0
-            };
-            classificacaoData.push(item);
-            await db.ref('classificacao').set(classificacaoData);
-            j.eliminado = true;
-            j.posicaoFinal = posicao;
-            j.kos = kos;
-            await db.ref('mesas').set(mesasData);
-            tocarSomEliminacaoVoz(j.nome, posicao);
-            mostrarToast(`✅ ${j.nome} eliminado em ${posicao}º lugar com ${kos} KO(s)`);
+        /**
+         * ELIMINAÇÃO ATÔMICA — compatível com múltiplos dispositivos.
+         * 1. Transação em 'classificacao' → atribui posição sequencial única
+         * 2. Transação em 'mesas' → marca o jogador como eliminado
+         * Ambas são idempotentes e seguras contra concorrência.
+         */
+        async function processarEliminacao(nome, kos, premio = 0) {
+            if (torneioFinalizado) return mostrarToast('❌ Torneio finalizado.');
+
+            let mesaOrigem = null;
+            if (mesasData.preta?.some(j => j.nome === nome && !j.eliminado)) mesaOrigem = 'preta';
+            else if (mesasData.amarela?.some(j => j.nome === nome && !j.eliminado)) mesaOrigem = 'amarela';
+            if (!mesaOrigem) return mostrarToast('❌ Jogador não encontrado ou já eliminado.');
+
+            const totalJogadores = config.totalJogadoresEtapa || totalJogadoresIniciais;
+            if (!totalJogadores) return mostrarToast('❌ Total de jogadores não configurado.');
+
+            let posicaoAtribuida = null;
+            try {
+                await new Promise((resolve, reject) => {
+                    db.ref('classificacao').transaction(current => {
+                        const arr = current || [];
+                        const existing = arr.find(c => c.nome === nome && c.etapa === config.etapa);
+                        if (existing) { posicaoAtribuida = existing.posicao; return arr; }
+                        const countEliminados = arr.filter(c => c.etapa === config.etapa).length;
+                        const posicao = totalJogadores - countEliminados;
+                        posicaoAtribuida = posicao;
+                        arr.push({
+                            nome: nome,
+                            mesa: mesaOrigem === 'preta' ? 'Preta' : 'Amarela',
+                            posicao: posicao,
+                            pontosPosicao: getPontosPosicao(posicao),
+                            kos: kos, pontosKOs: kos,
+                            pontosTotal: getPontosPosicao(posicao) + kos,
+                            dataEliminacao: new Date().toISOString(),
+                            etapa: config.etapa, premio: premio
+                        });
+                        return arr;
+                    }, (err, committed) => {
+                        if (err) return reject(err);
+                        if (!committed) return reject(new Error('Transaction não commitada'));
+                        resolve();
+                    });
+                });
+            } catch (err) {
+                console.error('Erro ao atribuir posição:', err);
+                return mostrarToast('❌ Erro ao registrar eliminação. Tente novamente.');
+            }
+
+            try {
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === nome);
+                        if (i !== -1) {
+                            arr[i].eliminado = true;
+                            arr[i].posicaoFinal = posicaoAtribuida;
+                            arr[i].kos = kos;
+                            arr[i].premio = premio;
+                            return current;
+                        }
+                    }
+                    return current;
+                });
+            } catch (err) {
+                console.error('Erro ao atualizar mesas:', err);
+                mostrarToast('⚠️ Eliminação parcial: posição salva mas estado da mesa não.');
+            }
+
+            tocarSomEliminacaoVoz(nome, posicaoAtribuida);
+            let msg = `✅ ${nome} eliminado em ${posicaoAtribuida}º lugar`;
+            if (kos > 0) msg += ` com ${kos} KO(s)`;
+            if (premio > 0) msg += ` 💰 R$ ${premio.toFixed(2)}`;
+            mostrarToast(msg);
+
+            setTimeout(() => {
+                const vivosRestantes = [...(mesasData.preta || []), ...(mesasData.amarela || [])].filter(j => !j.eliminado);
+                if (vivosRestantes.length === 1 && mesaFinalAtiva && !classificacaoData.some(c => c.posicao === 1)) {
+                    mostrarPopupCampeao(vivosRestantes[0]);
+                }
+            }, 500);
         }
 
         function confirmarEliminacaoMFPopup(nome) {
             mostrarPopupEliminacaoMF(nome, getFotoJogador(nome), async (kos, premio) => {
-                const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
-                const vivos = todos.filter(j => !j.eliminado);
-                const j = vivos.find(x => x.nome === nome);
-                if (!j) return;
-                const posicao = vivos.length;
-                const pts = getPontosPosicao(posicao);
-                const item = {
-                    nome: j.nome,
-                    mesa: mesasData.preta?.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela',
-                    posicao, pontosPosicao: pts,
-                    kos, pontosKOs: kos,
-                    pontosTotal: pts + kos,
-                    dataEliminacao: new Date().toISOString(),
-                    etapa: config.etapa,
-                    premio: premio > 0 ? premio : 0
-                };
-                classificacaoData.push(item);
-                await db.ref('classificacao').set(classificacaoData);
-                j.eliminado = true; j.posicaoFinal = posicao; j.kos = kos; j.premio = premio > 0 ? premio : 0;
-                await db.ref('mesas').set(mesasData);
-                tocarSomEliminacaoVoz(j.nome, posicao);
-                let msg = `✅ ${j.nome} eliminado em ${posicao}º lugar`;
-                if (premio > 0) msg += ` — R$ ${premio.toFixed(2)}`;
-                mostrarToast(msg);
-
-                const novosVivos = todos.filter(x => x.nome !== nome && !x.eliminado);
-                if (novosVivos.length === 1 && !classificacaoData.some(c => c.posicao === 1)) {
-                    setTimeout(() => mostrarPopupCampeao(novosVivos[0]), 400);
-                }
+                await processarEliminacao(nome, kos, premio);
             });
         }
 
@@ -2362,36 +1329,34 @@
             fecharPopups();
             const popup = document.createElement('div');
             popup.className = 'popup-confirmacao';
-            popup.innerHTML = `
-                <div class="popup-card">
-                    <div class="popup-header" style="background: linear-gradient(145deg, #9C27B0, #7B1FA2); color:#fff;">
-                        <h3>🔄 Transferir Jogador</h3>
-                    </div>
-                    <div class="popup-body">
-                        <p>Mover jogador para a outra mesa mantendo todos os dados?</p>
-                        <div class="jogador-info-popup">
-                            <img class="jogador-foto-popup" src="${getFotoJogador(nome)}" onerror="this.style.display='none'">
-                            <div class="jogador-destaque">${nome}</div>
-                        </div>
-                    </div>
-                    <div class="popup-buttons">
-                        <button class="btn-popup-cancelar" id="pc">Cancelar</button>
-                        <button class="btn-popup-confirmar transferir" id="pk">🔄 Confirmar</button>
-                    </div>
-                </div>`;
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header" style="background:linear-gradient(145deg,#9C27B0,#7B1FA2);color:#fff;"><h3>🔄 Transferir Jogador</h3></div>
+                <div class="popup-body">
+                    <p>Mover jogador para a outra mesa mantendo todos os dados?</p>
+                    <div class="jogador-info-popup"><img class="jogador-foto-popup" src="${getFotoJogador(nome)}" onerror="this.style.display='none'"><div class="jogador-destaque">${nome}</div></div>
+                </div>
+                <div class="popup-buttons"><button class="btn-popup-cancelar" id="pc">Cancelar</button><button class="btn-popup-confirmar transferir" id="pk">🔄 Confirmar</button></div>
+            </div>`;
             document.body.appendChild(popup);
             popup.querySelector('#pc').onclick = () => popup.remove();
             popup.querySelector('#pk').onclick = async () => {
                 popup.remove();
                 const destino = origem === 'preta' ? 'amarela' : 'preta';
-                const copia = { ...jog };
-                mesasData[origem] = mesasData[origem].filter(j => j.nome !== nome);
-                mesasData[destino].push(copia);
-                mesasData.preta.sort((a, b) => (a.posicao || 999) - (b.posicao || 999));
-                mesasData.amarela.sort((a, b) => (a.posicao || 999) - (b.posicao || 999));
-                jogadorTransferido[nome] = true;
-                await db.ref('mesas').set(mesasData);
-                mostrarToast(`🔄 ${nome} transferido para Mesa ${destino === 'preta' ? 'Preta' : 'Amarela'}`);
+                let jogadorMovido = null;
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    const origArr = current[origem] || [];
+                    const i = origArr.findIndex(j => j.nome === nome);
+                    if (i === -1) return current;
+                    jogadorMovido = origArr.splice(i, 1)[0];
+                    current[destino] = current[destino] || [];
+                    current[destino].push(jogadorMovido);
+                    return current;
+                });
+                if (jogadorMovido) {
+                    jogadorTransferido[nome] = true;
+                    mostrarToast(`🔄 ${nome} transferido para Mesa ${destino === 'preta' ? 'Preta' : 'Amarela'}`);
+                }
             };
         }
 
@@ -2402,23 +1367,27 @@
             else if (mesasData.amarela.some(j => j.nome === nome && j.eliminado)) jog = mesasData.amarela.find(j => j.nome === nome);
             if (!jog) return mostrarToast(`❌ ${nome} não encontrado`);
 
-            const idx = classificacaoData.findIndex(c => c.nome === nome);
-            if (idx !== -1) {
-                classificacaoData.splice(idx, 1);
-                await db.ref('classificacao').set(classificacaoData);
-            }
-            jog.eliminado = false;
-            delete jog.posicaoFinal; delete jog.kos; delete jog.premio;
+            await db.ref('classificacao').transaction(current => {
+                const arr = current || [];
+                return arr.filter(c => !(c.nome === nome && c.etapa === config.etapa));
+            });
 
-            const snap = await posicoesRef.get();
-            const ult = snap.exists() ? snap.val().ultimaPosicao : totalJogadoresIniciais;
-            await posicoesRef.set({ ultimaPosicao: ult + 1 });
-            await db.ref('mesas').set(mesasData);
+            await db.ref('mesas').transaction(current => {
+                if (!current) return current;
+                for (const m of ['preta', 'amarela']) {
+                    const arr = current[m] || [];
+                    const i = arr.findIndex(j => j.nome === nome);
+                    if (i !== -1) {
+                        delete arr[i].eliminado;
+                        delete arr[i].posicaoFinal;
+                        delete arr[i].kos;
+                        delete arr[i].premio;
+                        return current;
+                    }
+                }
+                return current;
+            });
 
-            atualizarGridJogadores();
-            atualizarStatsCards();
-            atualizarClassificacaoAtual();
-            atualizarSelectReverter();
             falar(`${nome} foi reintegrado ao torneio!`);
             mostrarToast(`🎉 ${nome} reintegrado ao torneio!`);
 
@@ -2455,13 +1424,9 @@
             const grid = document.getElementById('jogadoresMesaFinalGrid');
             const ind = document.getElementById('mesaFinalIndicatorText');
             if (!grid) return;
-            const vivos = [...(mesasData.preta || []), ...(mesasData.amarela || [])].filter(j => !j.eliminado)
-                .sort((a, b) => (a.posicao || 999) - (b.posicao || 999));
+            const vivos = [...(mesasData.preta || []), ...(mesasData.amarela || [])].filter(j => !j.eliminado).sort((a, b) => (a.posicao || 999) - (b.posicao || 999));
             if (ind) ind.textContent = `🃏 Mesa Final — ${vivos.length} Jogadores 🃏`;
-            if (vivos.length === 0) {
-                grid.innerHTML = '<div class="empty-state"><h3>🃏 Torneio Finalizado!</h3></div>';
-                return;
-            }
+            if (vivos.length === 0) { grid.innerHTML = '<div class="empty-state"><h3>🃏 Torneio Finalizado!</h3></div>'; return; }
             grid.innerHTML = vivos.map((j, i) => {
                 const isMelhor = melhorMaoAtual === j.nome;
                 return `<div class="jogador-card ${isMelhor ? 'melhor-mao' : ''}">
@@ -2475,9 +1440,7 @@
                             ${j.premio ? `<span class="badge badge-premio">💰 R$ ${j.premio}</span>` : ''}
                         </div>
                     </div>
-                    <div class="jogador-actions">
-                        <button class="action-btn btn-eliminar" onclick="confirmarEliminacaoMFPopup('${j.nome}')">❌ Eliminar</button>
-                    </div>
+                    <div class="jogador-actions"><button class="action-btn btn-eliminar" onclick="confirmarEliminacaoMFPopup('${j.nome}')">❌ Eliminar</button></div>
                 </div>`;
             }).join('');
         }
@@ -2527,10 +1490,7 @@
                 const sel = document.getElementById('adminSelectEtapa');
                 if (sel) sel.value = proxima;
             } else {
-                if (info) {
-                    info.style.display = 'block';
-                    info.innerHTML = '🏁 <strong>Temporada 2027 encerrada!</strong> Todas as 13 etapas foram concluídas.';
-                }
+                if (info) { info.style.display = 'block'; info.innerHTML = '🏁 <strong>Temporada 2027 encerrada!</strong> Todas as 13 etapas foram concluídas.'; }
             }
         }
 
@@ -2544,12 +1504,11 @@
                 return false;
             }
 
-            // Incorporar etapa ao ranking geral
-            const etapaAtual = historicoEtapas[0]; // acabou de ser salva no início do array
+            const etapaAtual = historicoEtapas[0];
             if (etapaAtual) incorporarEtapaAoRanking(etapaAtual);
 
             const etapaFinalizada = config.etapa;
-            if (mostrarMsg) mostrarToast(`✅ ${etapaFinalizada}ª Etapa finalizada e salva no histórico!`);
+            if (mostrarMsg) mostrarToast(`✅ ${etapaFinalizada}ª Etapa finalizada e salva!`);
 
             prepararProximaEtapa();
 
@@ -2575,7 +1534,6 @@
             atualizarSelectReverter();
             atualizarHistoricoEtapas();
             atualizarGridJogadores();
-            renderizarRankingGeral();
 
             if (irParaClassif) {
                 document.getElementById('telaSelecao').classList.add('hidden');
@@ -2595,12 +1553,11 @@
             return true;
         }
 
-        /* ===== DIRETORIA ===== */
+        /* ===== DIRETORIA / ADMIN ===== */
         function atualizarDiretoria() {
             const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
             const p = mesasData.preta || [], a = mesasData.amarela || [];
             const el = id => document.getElementById(id);
-
             const calcMesa = mesa => {
                 const jog = mesa.length;
                 const reb = mesa.reduce((s, j) => s + (j.rebuys || 0), 0);
@@ -2616,49 +1573,37 @@
             if (el('diretoriaTotalRebuys')) el('diretoriaTotalRebuys').textContent = cP.reb + cA.reb;
             if (el('diretoriaTotalAddons')) el('diretoriaTotalAddons').textContent = cP.add + cA.add;
             if (el('diretoriaTotalLiquido')) el('diretoriaTotalLiquido').textContent = `R$ ${liquidoGeral.toFixed(2)}`;
-
             if (el('diretoriaPretaJogadores')) el('diretoriaPretaJogadores').textContent = cP.jog;
             if (el('diretoriaPretaRebuys')) el('diretoriaPretaRebuys').textContent = cP.reb;
             if (el('diretoriaPretaAddons')) el('diretoriaPretaAddons').textContent = cP.add;
             if (el('diretoriaPretaFinanceiro')) el('diretoriaPretaFinanceiro').textContent = `R$ ${cP.bruto.toFixed(2)}`;
             if (el('diretoriaPretaLiquido')) el('diretoriaPretaLiquido').textContent = `R$ ${(cP.bruto - rakeValor).toFixed(2)}`;
-
             if (el('diretoriaAmarelaJogadores')) el('diretoriaAmarelaJogadores').textContent = cA.jog;
             if (el('diretoriaAmarelaRebuys')) el('diretoriaAmarelaRebuys').textContent = cA.reb;
             if (el('diretoriaAmarelaAddons')) el('diretoriaAmarelaAddons').textContent = cA.add;
             if (el('diretoriaAmarelaFinanceiro')) el('diretoriaAmarelaFinanceiro').textContent = `R$ ${cA.bruto.toFixed(2)}`;
             if (el('diretoriaAmarelaLiquido')) el('diretoriaAmarelaLiquido').textContent = `R$ ${(cA.bruto - rakeValor).toFixed(2)}`;
-
             if (el('rakeAtualDisplay')) el('rakeAtualDisplay').textContent = `R$ ${rakeValor.toFixed(2)}`;
             if (el('rakeBrutoDisplay')) el('rakeBrutoDisplay').textContent = `R$ ${(rakeValor * 2).toFixed(2)}`;
             if (el('rakeLiquidoDisplay')) el('rakeLiquidoDisplay').textContent = `R$ ${liquidoGeral.toFixed(2)}`;
 
-            const rank = todos.filter(j => j.rebuys > 0)
-                .sort((a, b) => b.rebuys - a.rebuys).slice(0, 10);
+            const rank = todos.filter(j => j.rebuys > 0).sort((a, b) => b.rebuys - a.rebuys).slice(0, 10);
             const rbody = el('diretoriaRankingBody');
             if (rbody) {
                 rbody.innerHTML = rank.length === 0
-                    ? '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:16px;">Sem rebuys registrados</td></tr>'
-                    : rank.map((j, i) => `<tr>
-                        <td>${i + 1}º</td>
-                        <td>${j.nome}</td>
-                        <td>${mesasData.preta?.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela'}</td>
-                        <td><strong style="color:var(--gold);">${j.rebuys}</strong></td>
-                    </tr>`).join('');
+                    ? '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:16px;">Sem rebuys</td></tr>'
+                    : rank.map((j, i) => `<tr><td>${i + 1}º</td><td>${j.nome}</td><td>${mesasData.preta?.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela'}</td><td><strong style="color:var(--gold);">${j.rebuys}</strong></td></tr>`).join('');
             }
-
             renderizarArquivoTemporadas();
         }
 
-        /* ===== ADMIN RESUMO / ESTATÍSTICAS ===== */
         function atualizarAdminResumo() {
             const tbody = document.getElementById('adminResumoBody');
             if (!tbody) return;
             const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
             if (todos.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-secondary);">Nenhum jogador</td></tr>';
-                const tg = document.getElementById('adminTotalGeral');
-                if (tg) tg.textContent = 'TOTAL GERAL: R$ 0,00';
+                const tg = document.getElementById('adminTotalGeral'); if (tg) tg.textContent = 'TOTAL GERAL: R$ 0,00';
                 return;
             }
             let total = 0;
@@ -2666,18 +1611,9 @@
                 const addonVal = j.addon ? (isAddonGratis(j.nome) ? 0 : VALOR_ADDON) : 0;
                 const totalJ = VALOR_BUYIN + (j.rebuys || 0) * VALOR_REBUY + addonVal;
                 total += totalJ;
-                return `<tr>
-                    <td>${j.nome}</td>
-                    <td>${mesasData.preta?.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela'}</td>
-                    <td>${j.posicao || j.posicaoFinal || '—'}</td>
-                    <td>R$ ${VALOR_BUYIN.toFixed(2)}</td>
-                    <td>R$ ${((j.rebuys || 0) * VALOR_REBUY).toFixed(2)}</td>
-                    <td>${j.addon ? (isAddonGratis(j.nome) ? 'GRÁTIS' : `R$ ${VALOR_ADDON.toFixed(2)}`) : '—'}</td>
-                    <td><strong style="color:var(--gold);">R$ ${totalJ.toFixed(2)}</strong></td>
-                </tr>`;
+                return `<tr><td>${j.nome}</td><td>${mesasData.preta?.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela'}</td><td>${j.posicao || j.posicaoFinal || '—'}</td><td>R$ ${VALOR_BUYIN.toFixed(2)}</td><td>R$ ${((j.rebuys || 0) * VALOR_REBUY).toFixed(2)}</td><td>${j.addon ? (isAddonGratis(j.nome) ? 'GRÁTIS' : `R$ ${VALOR_ADDON.toFixed(2)}`) : '—'}</td><td><strong style="color:var(--gold);">R$ ${totalJ.toFixed(2)}</strong></td></tr>`;
             }).join('');
-            const tg = document.getElementById('adminTotalGeral');
-            if (tg) tg.textContent = `TOTAL GERAL: R$ ${total.toFixed(2)}`;
+            const tg = document.getElementById('adminTotalGeral'); if (tg) tg.textContent = `TOTAL GERAL: R$ ${total.toFixed(2)}`;
         }
 
         function atualizarAdminEstatisticas() {
@@ -2691,19 +1627,13 @@
             if (el('adminStatAmarelaAddons')) el('adminStatAmarelaAddons').textContent = a.filter(j => j.addon).length;
             if (el('adminStatTotalRebuys')) el('adminStatTotalRebuys').textContent = [...p, ...a].reduce((s, j) => s + (j.rebuys || 0), 0);
             if (el('adminStatTotalAddons')) el('adminStatTotalAddons').textContent = [...p, ...a].filter(j => j.addon).length;
-
             const todos = [...p, ...a];
             const rank = todos.filter(j => j.rebuys > 0).sort((a, b) => b.rebuys - a.rebuys).slice(0, 10);
             const rbody = el('adminRankingBody');
             if (rbody) {
                 rbody.innerHTML = rank.length === 0
                     ? '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:16px;">Sem rebuys</td></tr>'
-                    : rank.map((j, i) => `<tr>
-                        <td>${i + 1}º</td>
-                        <td>${j.nome}</td>
-                        <td>${p.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela'}</td>
-                        <td><strong style="color:var(--gold);">${j.rebuys}</strong></td>
-                    </tr>`).join('');
+                    : rank.map((j, i) => `<tr><td>${i + 1}º</td><td>${j.nome}</td><td>${p.some(m => m.nome === j.nome) ? 'Preta' : 'Amarela'}</td><td><strong style="color:var(--gold);">${j.rebuys}</strong></td></tr>`).join('');
             }
         }
 
@@ -2727,16 +1657,12 @@
             vozMasculinaPadrao = await inicializarVozMasculina();
 
             await arquivarTemporadaAntiga();
-
             popularSelectEtapas();
 
             db.ref('config').on('value', snap => {
-                if (snap.exists()) {
-                    config = snap.val();
-                } else {
-                    config = { etapa: 1, temporada: TEMPORADA_ATUAL };
-                    db.ref('config').set(config);
-                }
+                config = snap.exists() ? snap.val() : { etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 };
+                if (config.totalJogadoresEtapa) totalJogadoresIniciais = config.totalJogadoresEtapa;
+                configCarregado = true;
                 const sel = document.getElementById('adminSelectEtapa');
                 if (sel) sel.value = config.etapa || 1;
                 const tit = document.getElementById('classificacaoTituloEtapa');
@@ -2744,10 +1670,7 @@
             });
 
             db.ref('torneioFinalizado').on('value', s => { torneioFinalizado = s.exists() ? s.val() : false; });
-            db.ref('mesaFinalAtiva').on('value', s => {
-                mesaFinalAtiva = s.exists() ? s.val() : false;
-                atualizarBotoesMesaFinal();
-            });
+            db.ref('mesaFinalAtiva').on('value', s => { mesaFinalAtiva = s.exists() ? s.val() : false; atualizarBotoesMesaFinal(); });
 
             db.ref('fotosJogadores').on('value', s => {
                 fotosJogadores = s.exists() ? s.val() : {};
@@ -2760,7 +1683,7 @@
             db.ref('mesas').on('value', s => {
                 mesasData = s.exists() ? s.val() : { preta: [], amarela: [] };
                 const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
-                if (totalJogadoresIniciais === 0 && todos.length > 0 && !torneioFinalizado) {
+                if (!config.totalJogadoresEtapa && todos.length > 0) {
                     totalJogadoresIniciais = todos.length;
                 }
                 atualizarGridJogadores();
@@ -2771,6 +1694,7 @@
                 atualizarAdminResumo();
                 atualizarAdminEstatisticas();
                 atualizarDiretoria();
+                renderizarRankingGeral();
             });
 
             db.ref('classificacao').on('value', s => {
@@ -2792,13 +1716,11 @@
 
             db.ref('rakeValor').on('value', s => {
                 rakeValor = s.exists() ? Number(s.val()) || 0 : 0;
-                const inp = document.getElementById('rakeValorInput');
-                if (inp) inp.value = rakeValor;
+                const inp = document.getElementById('rakeValorInput'); if (inp) inp.value = rakeValor;
                 atualizarDiretoria();
             });
 
-            // Ranking geral
-            rankingGeralRef.on('value', s => {
+            db.ref('rankingGeral').on('value', s => {
                 rankingGeral = s.exists() ? s.val() : {};
                 renderizarRankingGeral();
             });
@@ -2806,10 +1728,9 @@
             inicializarEventos();
         });
 
-        /* ===== EVENTOS ===== */
         function inicializarEventos() {
             document.getElementById('btnSelecionarPreta')?.addEventListener('click', () => {
-                if (torneioFinalizado) return mostrarToast('Torneio finalizado. Inicie uma nova etapa.');
+                if (torneioFinalizado) return mostrarToast('Torneio finalizado.');
                 mesaAtual = 'preta';
                 document.getElementById('telaSelecao').classList.add('hidden');
                 document.getElementById('appContainer').classList.remove('hidden');
@@ -2817,7 +1738,7 @@
                 atualizarGridJogadores();
             });
             document.getElementById('btnSelecionarAmarela')?.addEventListener('click', () => {
-                if (torneioFinalizado) return mostrarToast('Torneio finalizado. Inicie uma nova etapa.');
+                if (torneioFinalizado) return mostrarToast('Torneio finalizado.');
                 mesaAtual = 'amarela';
                 document.getElementById('telaSelecao').classList.add('hidden');
                 document.getElementById('appContainer').classList.remove('hidden');
@@ -2834,9 +1755,6 @@
             document.getElementById('btnVerificarClassificacao')?.addEventListener('click', () => {
                 document.getElementById('telaSelecao').classList.add('hidden');
                 document.getElementById('telaVerificarClassificacao').classList.remove('hidden');
-                atualizarClassificacaoAtual();
-                atualizarHistoricoEtapas();
-                atualizarSelectReverter();
                 renderizarRankingGeral();
             });
             document.getElementById('btnVerificarClassificacaoMF')?.addEventListener('click', () => {
@@ -2847,7 +1765,6 @@
             document.getElementById('btnVoltarVerificarInicio')?.addEventListener('click', () => {
                 document.getElementById('telaVerificarClassificacao').classList.add('hidden');
                 document.getElementById('telaSelecao').classList.remove('hidden');
-                atualizarDiretoria();
             });
 
             document.getElementById('btnAdminTranslucido')?.addEventListener('click', () => {
@@ -2855,12 +1772,9 @@
                 document.getElementById('senhaAdminInput').value = '';
                 document.getElementById('senhaAdminInput').focus();
             });
-            document.getElementById('btnCancelarSenhaAdmin')?.addEventListener('click', () => {
-                document.getElementById('modalSenhaAdmin').classList.remove('active');
-            });
+            document.getElementById('btnCancelarSenhaAdmin')?.addEventListener('click', () => document.getElementById('modalSenhaAdmin').classList.remove('active'));
             document.getElementById('btnConfirmarSenhaAdmin')?.addEventListener('click', () => {
-                const s = document.getElementById('senhaAdminInput').value;
-                if (s === 'poker2026') {
+                if (document.getElementById('senhaAdminInput').value === 'poker2026') {
                     document.getElementById('modalSenhaAdmin').classList.remove('active');
                     document.getElementById('telaSelecao').classList.add('hidden');
                     document.getElementById('telaAdmin').classList.remove('hidden');
@@ -2868,9 +1782,7 @@
                     popularSelectEtapas();
                 } else alert('Senha incorreta.');
             });
-            document.getElementById('senhaAdminInput')?.addEventListener('keypress', e => {
-                if (e.key === 'Enter') document.getElementById('btnConfirmarSenhaAdmin').click();
-            });
+            document.getElementById('senhaAdminInput')?.addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('btnConfirmarSenhaAdmin').click(); });
 
             document.getElementById('logoClickArea')?.addEventListener('dblclick', () => {
                 const s = prompt('🔐 Senha da diretoria:');
@@ -2900,30 +1812,22 @@
                 document.getElementById('modalSenhaApagar').classList.add('active');
                 document.getElementById('senhaApagarInput').value = '';
             });
-            document.getElementById('btnCancelarSenhaApagar')?.addEventListener('click', () => {
-                document.getElementById('modalSenhaApagar').classList.remove('active');
-            });
+            document.getElementById('btnCancelarSenhaApagar')?.addEventListener('click', () => document.getElementById('modalSenhaApagar').classList.remove('active'));
             document.getElementById('btnConfirmarSenhaApagar')?.addEventListener('click', async () => {
-                if (document.getElementById('senhaApagarInput').value !== 'poker2026') {
-                    return alert('Senha incorreta');
-                }
+                if (document.getElementById('senhaApagarInput').value !== 'poker2026') return alert('Senha incorreta');
                 document.getElementById('modalSenhaApagar').classList.remove('active');
                 await db.ref('mesas').set({ preta: [], amarela: [] });
                 await db.ref('classificacao').set([]);
                 await db.ref('melhorMao').set(null);
                 await db.ref('mesaFinalAtiva').set(false);
                 await db.ref('torneioFinalizado').set(false);
+                await db.ref('rankingGeral').set({});
+                await db.ref('config').set({ etapa: 1, temporada: TEMPORADA_ATUAL, totalJogadoresEtapa: 0 });
                 posicoesRef.set({ ultimaPosicao: 0 });
                 mesasData = { preta: [], amarela: [] };
                 classificacaoData = [];
-                mesaFinalAtiva = false;
-                torneioFinalizado = false;
-                totalJogadoresIniciais = 0;
-                melhorMaoAtual = null;
-                atualizarGridJogadores();
-                atualizarStatsCards();
-                atualizarClassificacaoAtual();
-                atualizarDiretoria();
+                mesaFinalAtiva = false; torneioFinalizado = false;
+                totalJogadoresIniciais = 0; melhorMaoAtual = null;
                 mostrarToast('🗑️ Dados apagados.');
             });
 
@@ -2934,24 +1838,24 @@
                 }
                 config.etapa = etapa;
                 config.temporada = TEMPORADA_ATUAL;
+                config.totalJogadoresEtapa = mesasData.preta.length + mesasData.amarela.length;
                 await db.ref('config').set(config);
                 await db.ref('torneioFinalizado').set(false);
                 await db.ref('mesaFinalAtiva').set(false);
-                mesaFinalAtiva = false;
-                torneioFinalizado = false;
-                totalJogadoresIniciais = mesasData.preta.length + mesasData.amarela.length;
+                mesaFinalAtiva = false; torneioFinalizado = false;
+                totalJogadoresIniciais = config.totalJogadoresEtapa;
+                // Adiciona todos jogadores ao ranking
+                const nomes = [...(mesasData.preta || []).map(j => j.nome), ...(mesasData.amarela || []).map(j => j.nome)];
+                await adicionarJogadoresAoRanking(nomes);
                 popularSelectEtapas();
                 document.getElementById('telaAdmin').classList.add('hidden');
                 document.getElementById('telaSelecao').classList.remove('hidden');
                 mostrarToast(`🚀 ${etapa}ª Etapa (${DATAS_ETAPAS_2027[etapa]}) iniciada!`);
             });
 
-            document.getElementById('btnEscolherArquivo')?.addEventListener('click', () => {
-                document.getElementById('fileInput').click();
-            });
+            document.getElementById('btnEscolherArquivo')?.addEventListener('click', () => document.getElementById('fileInput').click());
             document.getElementById('fileInput')?.addEventListener('change', e => {
-                const f = e.target.files[0];
-                if (!f) return;
+                const f = e.target.files[0]; if (!f) return;
                 arquivoSelecionado = f;
                 document.getElementById('btnProcessarLayout').style.display = 'inline-block';
                 mostrarToast(`📁 ${f.name} selecionado`);
@@ -2962,8 +1866,7 @@
                 try {
                     const doc = new DOMParser().parseFromString(text, 'text/html');
                     const preta = [], amarela = [];
-                    const tables = doc.querySelectorAll('table');
-                    tables.forEach((tbl, idx) => {
+                    doc.querySelectorAll('table').forEach((tbl, idx) => {
                         if (idx > 1) return;
                         tbl.querySelectorAll('tr').forEach((tr, i) => {
                             if (i === 0) return;
@@ -2982,10 +1885,7 @@
                             }
                         });
                     });
-                    if (preta.length === 0 && amarela.length === 0) {
-                        return mostrarToast('⚠️ Nenhum jogador encontrado no arquivo.');
-                    }
-                    layoutImportado = { preta, amarela };
+                    if (preta.length === 0 && amarela.length === 0) return mostrarToast('⚠️ Nenhum jogador encontrado.');
                     document.getElementById('previewMesas').style.display = 'grid';
                     document.getElementById('previewCountPreta').textContent = preta.length;
                     document.getElementById('previewCountAmarela').textContent = amarela.length;
@@ -2993,41 +1893,54 @@
                     document.getElementById('previewAmarela').innerHTML = amarela.map(j => `<div>${j.posicao}º ${j.nome}</div>`).join('');
                     mesasData = { preta, amarela };
                     totalJogadoresIniciais = preta.length + amarela.length;
+                    config.totalJogadoresEtapa = totalJogadoresIniciais;
                     await db.ref('mesas').set(mesasData);
+                    await db.ref('config').set(config);
                     await posicoesRef.set({ ultimaPosicao: totalJogadoresIniciais });
+                    // Adiciona todos jogadores ao ranking
+                    await adicionarJogadoresAoRanking([...preta.map(j => j.nome), ...amarela.map(j => j.nome)]);
                     atualizarGridJogadores();
                     atualizarStatsCards();
                     mostrarToast(`✅ ${totalJogadoresIniciais} jogadores importados.`);
                 } catch (e) {
+                    console.error(e);
                     mostrarToast('❌ Erro ao processar arquivo.');
                 }
             });
 
-            document.getElementById('btnCancelarCorrigir')?.addEventListener('click', () => {
-                document.getElementById('modalCorrigir').classList.remove('active');
-            });
+            document.getElementById('btnCancelarCorrigir')?.addEventListener('click', () => document.getElementById('modalCorrigir').classList.remove('active'));
             document.getElementById('btnSalvarCorrigir')?.addEventListener('click', async () => {
                 if (!jogadorCorrigindo) return;
-                const j = (mesasData.preta || []).find(x => x.nome === jogadorCorrigindo) || (mesasData.amarela || []).find(x => x.nome === jogadorCorrigindo);
-                if (!j) return;
-                j.rebuys = parseInt(document.getElementById('corrigirRebuys').value) || 0;
-                j.addon = document.getElementById('corrigirAddon').checked;
-                await db.ref('mesas').set(mesasData);
+                const rebuys = parseInt(document.getElementById('corrigirRebuys').value) || 0;
+                const addon = document.getElementById('corrigirAddon').checked;
+                const nome = jogadorCorrigindo;
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === nome);
+                        if (i !== -1) { arr[i].rebuys = rebuys; arr[i].addon = addon; return current; }
+                    }
+                    return current;
+                });
                 document.getElementById('modalCorrigir').classList.remove('active');
-                mostrarToast(`✅ Valores de ${jogadorCorrigindo} corrigidos.`);
+                mostrarToast(`✅ Valores de ${nome} corrigidos.`);
             });
 
             document.getElementById('btnAplicarMelhorMao')?.addEventListener('click', async () => {
                 const nome = document.getElementById('selectMelhorMao').value;
                 if (!nome) return mostrarToast('Selecione um jogador.');
                 await db.ref('melhorMao').set(nome);
-                const j = (mesasData.preta || []).find(x => x.nome === nome) || (mesasData.amarela || []).find(x => x.nome === nome);
-                if (j && !j.eliminado) {
-                    j.addon = true;
-                    j.addonGratis = true;
-                    await db.ref('mesas').set(mesasData);
-                    mostrarToast(`✅ ${nome} ganhou ADDON GRÁTIS!`);
-                }
+                await db.ref('mesas').transaction(current => {
+                    if (!current) return current;
+                    for (const m of ['preta', 'amarela']) {
+                        const arr = current[m] || [];
+                        const i = arr.findIndex(j => j.nome === nome);
+                        if (i !== -1) { arr[i].addon = true; arr[i].addonGratis = true; return current; }
+                    }
+                    return current;
+                });
+                mostrarToast(`✅ ${nome} ganhou ADDON GRÁTIS!`);
             });
 
             document.getElementById('btnReverterEliminacao')?.addEventListener('click', () => {
@@ -3048,7 +1961,7 @@
             document.getElementById('btnCopiarCSV')?.addEventListener('click', () => {
                 const todos = [...(mesasData.preta || []), ...(mesasData.amarela || [])];
                 const csv = todos.map(j => `${j.nome},${j.rebuys || 0},${j.addon ? 1 : 0}`).join('\n');
-                navigator.clipboard.writeText(csv).then(() => mostrarToast('📋 CSV copiado!')).catch(() => mostrarToast('❌ Erro ao copiar.'));
+                navigator.clipboard.writeText(csv).then(() => mostrarToast('📋 CSV copiado!')).catch(() => mostrarToast('❌ Erro.'));
             });
 
             document.getElementById('btnVoltarMesaFinalSelecao')?.addEventListener('click', () => {
@@ -3056,54 +1969,50 @@
                 document.getElementById('telaSelecao').classList.remove('hidden');
             });
 
-            // Edição de pontos
-            document.getElementById('btnCancelarEditarPontos')?.addEventListener('click', () => {
-                document.getElementById('modalEditarPontos').classList.remove('active');
-            });
+            document.getElementById('btnCancelarEditarPontos')?.addEventListener('click', () => document.getElementById('modalEditarPontos').classList.remove('active'));
             document.getElementById('btnSalvarEditarPontos')?.addEventListener('click', salvarEdicaoPontos);
         }
 
-        /* Remover etapa do histórico (com senha) */
         function removerEtapaHistorico(index) {
             const etapa = historicoEtapas[index];
             if (!etapa) return;
             fecharPopups();
             const popup = document.createElement('div');
             popup.className = 'popup-confirmacao';
-            popup.innerHTML = `
-                <div class="popup-card">
-                    <div class="popup-header" style="background: linear-gradient(145deg, #c72c48, #8b0000); color:#fff;">
-                        <h3>⚠️ Atenção! ⚠️</h3>
-                    </div>
-                    <div class="popup-body">
-                        <p>Você está prestes a remover permanentemente a</p>
-                        <div class="jogador-destaque" style="font-size:1.6rem;">${etapa.etapaNumero}ª Etapa</div>
-                        <p>do histórico. Esta ação <strong>não pode ser desfeita</strong>.</p>
-                        <div class="popup-senha-input">
-                            <label>🔑 Digite a senha para confirmar:</label>
-                            <input type="password" id="senhaRemover" placeholder="Senha">
-                        </div>
-                    </div>
-                    <div class="popup-buttons">
-                        <button class="btn-popup-cancelar" id="pc">Cancelar</button>
-                        <button class="btn-popup-confirmar" id="pk" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">🗑️ Remover</button>
-                    </div>
-                </div>`;
+            popup.innerHTML = `<div class="popup-card">
+                <div class="popup-header" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;"><h3>⚠️ Atenção! ⚠️</h3></div>
+                <div class="popup-body">
+                    <p>Você está prestes a remover permanentemente a</p>
+                    <div class="jogador-destaque" style="font-size:1.6rem;">${etapa.etapaNumero}ª Etapa</div>
+                    <p>do histórico. Esta ação <strong>não pode ser desfeita</strong>.</p>
+                    <div class="popup-senha-input"><label>🔑 Senha:</label><input type="password" id="senhaRemover" placeholder="Senha"></div>
+                </div>
+                <div class="popup-buttons"><button class="btn-popup-cancelar" id="pc">Cancelar</button><button class="btn-popup-confirmar" id="pk" style="background:linear-gradient(145deg,#c72c48,#8b0000);color:#fff;">🗑️ Remover</button></div>
+            </div>`;
             document.body.appendChild(popup);
             popup.querySelector('#pc').onclick = () => popup.remove();
-            popup.querySelector('#pk').onclick = () => {
-                if (popup.querySelector('#senhaRemover').value !== 'poker2026') {
-                    return alert('Senha incorreta.');
-                }
+            popup.querySelector('#pk').onclick = async () => {
+                if (popup.querySelector('#senhaRemover').value !== 'poker2026') return alert('Senha incorreta.');
+                const etapaRemovida = historicoEtapas[index];
                 historicoEtapas.splice(index, 1);
-                db.ref('historicoEtapas').set(historicoEtapas);
+                await db.ref('historicoEtapas').set(historicoEtapas);
+                // Reconstruir ranking removendo os pontos dessa etapa
+                if (etapaRemovida) {
+                    await db.ref('rankingGeral').transaction(current => {
+                        const r = current || {};
+                        Object.keys(r).forEach(nome => {
+                            if (r[nome].etapas) delete r[nome].etapas[etapaRemovida.etapaNumero];
+                            r[nome].total = Object.values(r[nome].etapas || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+                        });
+                        return r;
+                    });
+                }
                 atualizarHistoricoEtapas();
                 mostrarToast(`🗑️ ${etapa.etapaNumero}ª Etapa removida.`);
                 popup.remove();
             };
         }
 
-        /* Fallback: garantir que funções globais chamadas em onclick existam */
         window.copiarPix = copiarPix;
         window.removerEtapaHistorico = removerEtapaHistorico;
         window.registrarRebuy = registrarRebuy;
